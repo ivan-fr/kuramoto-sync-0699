@@ -1,0 +1,342 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xurl}
+\usepackage{hyperref}
+\usepackage{microtype}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\emergencystretch=3em
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue,
+  pdftitle={Breaking the 0.700 Kuramoto Synchronization Barrier: An Unconditional Pure-Kernel Lean 4 Proof that mu_c <= 0.699},
+  pdfauthor={Ivan Besevic}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\T}{\mathbb{T}}
+\newcommand{\muc}{\mu_c}
+\newcommand{\mug}{\mu_g}
+
+\title{Breaking the $0.700$ Kuramoto Synchronization Barrier: An Unconditional Pure-Kernel Lean~4 Proof that $\muc \le 0.699$}
+
+\author{
+  Ivan Besevic\\
+  \small Independent Researcher\\
+  \small \texttt{b.ivan.fr@gmail.com}\\
+  \small ORCID: \texttt{0009-0004-4124-1465}
+}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We break the longstanding $0.700$ barrier for the static global synchronization threshold of homogeneous Kuramoto networks: every finite simple graph $G = (V, E)$ on $n \ge 1$ vertices with minimum degree $\delta(G) \ge \frac{699}{1000}(n - 1)$ (more generally, $\deg_G(v) + 1 \ge \frac{699}{1000}\,n$ for every $v \in V$) has full synchronization as the unique local minimum of the Kuramoto energy $E_G(\theta) = \sum_{\{u,v\} \in E}(1 - \cos(\theta_u - \theta_v))$. More strongly, every \emph{flat equilibrium} ($\nabla E_G(\theta) = 0$, $\nabla^2 E_G(\theta) \succeq 0$) is a square state ($D_4(\theta) = 0$), so every equilibrium with $D_4(\theta) > 0$ is an ordinary strict saddle, and no unsynchronized square state can be a local minimum. Together with O'Keeffe's $S_7$ lower bound $\mu_0 = 0.6929077\ldots$ (\code{arXiv:2610.21271}), this establishes
+\[
+  0.6929077\ldots \;\le\; \muc \;\le\; \frac{699}{1000} \;=\; 0.699 \;<\; 0.700,
+\]
+narrowing the open static synchronization gap to $0.00609$---a $74.7\%$ gap reduction over O'Keeffe's $0.717$ bound (\code{arXiv:2611.40684}, \code{arXiv:2612.02130}) and a $33.0\%$ gap reduction over our previous $0.702$ bound.
+
+Four technical advances make crossing $0.700$ possible without leaving the $2$-particle Fourier hierarchy:
+(i) \emph{all-localizer coupling} (\code{use_all_loc}), multiplying the edge, complement, Hessian, degree, and diagonal blocks by all six scalar order-parameter localizers ($d_{\mathrm{lo}}, d_{\mathrm{hi}}, h_1, \ell_1, \mathrm{lin}, h_2$) together with fine $|\rho_1|$-band splitting, which eliminates the $2\times$ convex-mixture obstruction previously stalling at $0.700$;
+(ii) a targeted sparse seventh-harmonic tier \code{sp7_H9_allloc} ($\mathcal{S}_m = \{-7, -5, \dots, 5, 7\}$, $H = 9$), which eliminates the $7$-gon chimera on $D_4 \in [0.9, 1.0]$, $|\rho_1| \in [0, 0.05]$;
+(iii) exact shared-dyadic $2^{-52}$ certificate rounding, certifying all $141$ Far-Region Farkas leaves across $26$ atomic $D_4$-strips on $[\frac{1}{2500000}, 1] \times [0, \frac{301}{1000}]$ with worst normalized margin $-8.3226 \times 10^{-15} < 0$; and
+(iv) a $6$-case \emph{Rational Pythagorean Rhombus} Near-Region proof strengthened with the exact $4$-cut torque-degree inequality \code{E_4cut} at overlap cutoff $\Delta = \frac{1}{2500000} = 4 \times 10^{-7}$, certifying $18{,}773$ Main $3$D boxes ($8{,}057$ pruned directly by \code{E_4cut}) and $389{,}174$ Stray $2$D boxes ($407{,}947$ boxes total) with worst AM--GM absorption $1.136\times > 1$.
+
+The entire proof is formally verified \textbf{unconditionally} (zero external hypotheses, zero dynamical assumptions) inside the pure kernel of Lean~4.36.0 with Mathlib (\code{decide +kernel}, zero \code{sorry}, \code{admit}, \code{native_decide}, \code{unsafe}, \code{partial}, or custom axioms; strictly \code{propext}, \code{Classical.choice}, and \code{Quot.sound} across all $10$ exported theorems), alongside a standalone stdlib-only exact rational Python verifier (\code{verifier/verify_699.py}, zero floating-point arithmetic). Finally, we explicitly separate the static bound $\muc \le 0.699$ proved here from the dynamical almost-global synchronization bound $\mug \le 0.702$ proved in our companion work, recalling the explicit $10k$-vertex disconnected-corner blow-up $G_{10k}$ at $\mu \le \frac{7}{10}$ that carries an exact $1$D family of flat square saddles with vanishing transverse spectral gap ($\lambda_\perp = 0$).
+\end{abstract}
+
+\section{Introduction}
+
+Let $G = (V, E)$ be a finite simple graph on $n \ge 1$ vertices with adjacency matrix $A_{uv} \in \{0, 1\}$. The homogeneous Kuramoto energy on $G$ is
+\begin{equation}\label{eq:energy}
+  E_G(\theta) \;=\; \sum_{\{u,v\} \in E} \bigl(1 - \cos(\theta_u - \theta_v)\bigr)
+  \;=\; \frac{1}{2} \sum_{u, v \in V} A_{uv} \bigl(1 - \cos(\theta_u - \theta_v)\bigr)
+  \qquad (\theta \in \R^V),
+\end{equation}
+and the associated gradient flow on $\R^V$ (equivalently $\T^V$) is
+\begin{equation}\label{eq:flow}
+  \dot{\theta}_u \;=\; -\frac{\partial E_G}{\partial \theta_u}(\theta)
+  \;=\; -\sum_{v \in V} A_{uv} \sin(\theta_u - \theta_v) \qquad (u \in V).
+\end{equation}
+A phase vector $\theta \in \R^V$ is \emph{fully synchronized} if $\cos(\theta_u - \theta_v) = 1$ for all $u, v \in V$.
+
+Following Taylor~\cite{Taylor2012} and Kassabov--Strogatz--Townsend~\cite{KST2021}, two critical connectivity thresholds govern dense Kuramoto networks:
+\begin{itemize}
+  \item \emph{Static landscape synchronization ($\muc$):} the infimum of $\mu \in (0, 1]$ such that every finite simple graph $G$ on $n \ge 1$ vertices with minimum degree $\delta(G) \ge \mu(n - 1)$ has full synchronization as the unique local minimum of $E_G$.
+  \item \emph{Dynamical almost-global synchronization ($\mug$):} the infimum of $\mu \in (0, 1]$ such that for every finite simple graph $G$ with $\delta(G) \ge \mu(n - 1)$, Lebesgue-almost every initial condition $\theta(0) \in \T^n$ converges under~\eqref{eq:flow} to a fully synchronized state.
+\end{itemize}
+Always $\muc \le \mug$. In our companion paper~\cite{Besevic2026_0702} (Zenodo \code{10.5281/zenodo.24942826}, HexagonMath \code{hexagon:2612.00700}), we established $\muc \le \mug \le 0.702$ and identified two barriers near $\mu = \frac{7}{10} = 0.700$: a dynamical spectral-gap wall at $\mu = \frac{7}{10}$ (where the $10k$-vertex disconnected-corner blow-up $G_{10k}$ exhibits a $1$D saddle family with $\lambda_\perp = 0$), and an apparent Far-Region pseudomoment obstruction near $0.700$.
+
+The central surprise of the present work is that the \emph{static} barrier at $0.700$ is \emph{not} fundamental to the $2$-particle Fourier moment relaxation: by activating full scalar-localizer coupling across all six order-parameter constraints, splitting the $|\rho_1|$-axis finely to break convex mixtures, adding a single sparse seventh-harmonic leaf \code{sp7_H9_allloc} to defeat the $7$-gon chimera, and tightening the Near Region to $\Delta = 4 \times 10^{-7}$ with a $6$-case Rational Pythagorean Rhombus certificate, we shatter the $0.700$ barrier cleanly and unconditionally in pure-kernel Lean~4.36.0.
+
+\begin{table}[t]
+  \centering
+  \caption{Historical progression of stated bounds on the static ($\muc$) and dynamical ($\mug$) Kuramoto connectivity thresholds ($\muc \le \mug$).}
+  \label{tab:history}
+  \smallskip
+  \scriptsize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lllll@{}}
+    \toprule
+    Year & Authors & Static ($\muc$) & Dynamical ($\mug$) & Verification status \\
+    \midrule
+    2012 & Taylor~\cite{Taylor2012} & $\le 0.9395$ & --- & Paper proof \\
+    2015 & Canale--Monz\'on~\cite{CM2015} & $\ge 0.6818$ & --- & Paper proof \\
+    2019 & Ling--Xu--Bandeira~\cite{LXB2019} & $\le 0.7929$ & --- & Paper proof \\
+    2020 & Lu--Steinerberger~\cite{LS2020} & $\le 0.7889$ & --- & Paper proof \\
+    2020 & Townsend--Stillman--Strogatz~\cite{TSS2020} & $\ge 0.6828$ & --- & Paper proof \\
+    2021 & Yoneda--Tatsukawa--Teramae~\cite{YTT2021} & $\ge 0.6838$ & --- & Paper proof \\
+    2021 & Kassabov--Strogatz--Townsend~\cite{KST2021} & $\le 0.7500$ & $\le 0.7500$ & Paper proof \\
+    2022 & Canale~\cite{Canale2022} & $\ge 0.6875$ & --- & Paper proof \\
+    2026 (Aug) & Lepsveridze--Zhang~\cite{LepsveridzeZhang2026} & $< 0.75$ (non-expl.) & --- & Paper proof \\
+    2026 (Oct) & O'Keeffe~\cite{OKeeffe2026Lower} & $\ge 0.6929077\ldots$ & --- & Paper proof \\
+    2026 (Nov) & O'Keeffe~\cite{OKeeffe2026Upper} & $\le 0.7170$ & --- & Paper + exact certs \\
+    2026 (Dec) & O'Keeffe~\cite{OKeeffe2026Global} & $\le 0.7170$ & $\le 0.7170$ & Paper + exact certs \\
+    2026 (Dec) & Besevic~\cite{Besevic2026_0702} & $\le 0.7020$ & $\le 0.7020$ & Pure-kernel Lean 4.36.0 \\
+    \textbf{2026 (Dec)} & \textbf{This work} & $\mathbf{\le 0.6990}$ & $\le 0.7020$~\cite{Besevic2026_0702} & \textbf{Unconditional Lean 4.36.0} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Table~\ref{tab:history} places this breakthrough in historical context. Relative to O'Keeffe's $S_7$ lower bound $\mu_0 = 0.6929077\ldots$, our bound $\muc \le 0.699$ narrows the static open window to $0.0060923$, achieving a $74.7\%$ gap reduction over O'Keeffe's $0.717$ bound ($0.02409$) and a $33.0\%$ gap reduction over our previous $0.702$ bound ($0.00909$).
+
+\section{Main Theorems}
+
+\begin{theorem}[Static Global Synchronization and Flat-Equilibrium Exclusion at $0.699$]\label{thm:main}
+Let $G = (V, E)$ be a finite simple graph on $n \ge 1$ vertices satisfying $\delta(G) \ge \frac{699}{1000}(n - 1)$ (more generally, $\deg_G(v) + 1 \ge \frac{699}{1000}\,n$ for every $v \in V$). Then:
+\begin{enumerate}
+  \item Every flat equilibrium $\theta \in \R^V$ ($\nabla E_G(\theta) = 0$ and $\nabla^2 E_G(\theta) \succeq 0$) is a square state ($D_4(\theta) = 0$). Equivalently, every equilibrium with $D_4(\theta) > 0$ is an ordinary strict saddle possessing a negative-curvature direction of $\nabla^2 E_G(\theta)$.
+  \item Every local minimum $\theta \in \R^V$ of $E_G$ is fully synchronized: $\cos(\theta_u - \theta_v) = 1$ for all $u, v \in V$.
+\end{enumerate}
+In particular, $\muc \le \frac{699}{1000} = 0.699 < 0.700$.
+\end{theorem}
+
+\begin{remark}[Independence of Static Square-State Escape from the $7/10$ Spectral-Gap Wall]
+The static elimination of unsynchronized square states ($D_4 = 0$) in Theorem~\ref{thm:main}(2) requires \emph{only} $\mu > \frac{1}{2}$ (here $\frac{699}{1000} > \frac{1}{2}$), completely independent of the $\frac{7}{10}$ transverse spectral-gap wall. Specifically, if a local minimum $\theta$ satisfies $D_4(\theta) = 0$, every corner group $V_r$ ($r \in \Z/4\Z$) has zero opposite edges (else an individual vertex flip produces negative second variation) and equal adjacent edge counts $e(V_r, V_{r+1}) = m_{\mathrm{adj}}$ (by first-order torque balance). Applying the rigid corner rotation $\phi_r(t) = r\pi/2 - r t$ ($t \in (0, \pi)$) yields the exact energy variation
+\[
+  E_G(\theta + \Delta\theta(t)) - E_G(\theta)
+  \;=\; -4\,m_{\mathrm{adj}} \sin^3 t \;<\; 0 \qquad \text{whenever } m_{\mathrm{adj}} > 0.
+\]
+Hence local minimality forces $m_{\mathrm{adj}} = 0$, which means every edge of $G$ joins vertices in the same corner group; since $\deg_G(v) + 1 > n/2$ implies diameter at most $2$, all vertices belong to a single corner group and $\theta$ is fully synchronized. This argument is formally proved once and for all in \code{SquareStates.square_states_sync} for every $\mu > \frac{1}{2}$.
+\end{remark}
+
+\section{Macrostate Formulation and Region Decomposition}
+
+Given any flat equilibrium (in particular, any local minimum) $\theta \in \R^V$ on a graph with $\deg_G(v) + 1 \ge \mu n$, we pass to the associated \emph{linearly stable macrostate} $T = (x, \theta, M)$ on $m = n$ atoms with uniform weights $x_a = 1/n$ and symmetric interaction matrix $M_{ab} = (A_{ab} + \delta_{ab})/n^2 \in [0, x_a x_b]$, satisfying:
+\begin{itemize}
+  \item \emph{Degree lower bound:} $\sum_b M_{ab} \ge \mu x_a$ for every $a$;
+  \item \emph{First-order equilibrium:} $\sum_b M_{ab} \sin(\theta_a - \theta_b) = 0$ for every $a$;
+  \item \emph{Second-order stability:} $\frac{1}{2} \sum_{a,b} M_{ab} \cos(\theta_a - \theta_b) (v_a - v_b)^2 \ge 0$ for every $v : \{1, \dots, m\} \to \R$, and in particular $\sum_b M_{ab} \cos(\theta_a - \theta_b) \ge 0$ for every $a$.
+\end{itemize}
+Let $\rho_k = \sum_a x_a e^{i k \theta_a}$ be the $k$-th complex order parameter and $D_4(T) = 1 - |\rho_4|^2 \in [0, 1]$ the quartic dispersion. At the exact overlap cutoff $\Delta = \frac{1}{2500000} = 4 \times 10^{-7}$, every macrostate falls into one of three regimes:
+\begin{enumerate}
+  \item \emph{Square states ($D_4 = 0$):} ruled out as unsynchronized local minima by \code{SquareStates.square_states_sync} since $\frac{699}{1000} > \frac{1}{2}$.
+  \item \emph{Far Region ($D_4 \in [\Delta, 1]$):} certified impossible by $141$ exact rational Farkas certificates across four harmonic tiers and $26$ atomic $D_4$-strips (Section~\ref{sec:far}).
+  \item \emph{Near Region ($D_4 \in (0, \Delta]$):} certified impossible by a $6$-case Rational Pythagorean Rhombus proof strengthened with \code{E_4cut} across $407{,}947$ boxes (Section~\ref{sec:near}).
+\end{enumerate}
+
+\section{Far Region: All-Localizer Coupling, \texttt{sp7\_H9\_allloc}, and Shared-Dyadic Rounding}\label{sec:far}
+
+For any linearly stable macrostate $T$ at $\mu = \frac{699}{1000}$ with $D_4(T) > 0$, we have the global order-parameter caps $|\rho_1| \le a_0 := 1 - \mu = \frac{301}{1000}$ and the sharp linear relation
+\[
+  2 |\rho_1|^2 + A_0 |\rho_2|^2 \;\le\; B_0, \qquad
+  A_0 = 2 - 12 a_0^2 = \frac{912788}{1000000}, \quad
+  B_0 = 16 a_0^2 - 1 = \frac{449616}{1000000},
+\]
+yielding $|\rho_2| \le h_{2,\mathrm{cap}} = \frac{7019}{10000} > \sqrt{B_0 / A_0}$. On each rectangle $[d_{\mathrm{lo}}, d_{\mathrm{hi}}] \times [\ell_1, h_1] \subseteq [\Delta, 1] \times [0, a_0]$, six nonnegative scalar order-parameter localizers hold:
+\begin{align*}
+  S_{d_{\mathrm{lo}}} &= (1 - d_{\mathrm{lo}}) - |\rho_4|^2 \ge 0, &
+  S_{d_{\mathrm{hi}}} &= |\rho_4|^2 - (1 - d_{\mathrm{hi}}) \ge 0, &
+  S_{h_1} &= h_1^2 - |\rho_1|^2 \ge 0, \\
+  S_{\ell_1} &= |\rho_1|^2 - \ell_1^2 \ge 0, &
+  S_{\mathrm{lin}} &= B_0 - 2|\rho_1|^2 - A_0|\rho_2|^2 \ge 0, &
+  S_{h_2} &= h_{2,\mathrm{cap}}^2 - |\rho_2|^2 \ge 0.
+\end{align*}
+
+Three Far-Region breakthroughs overcome the obstructions that previously blocked $\mu \le 0.700$:
+\begin{enumerate}
+  \item \textbf{All-localizer coupling (\code{use_all_loc}) + fine $|\rho_1|$-band splitting:} Previously~\cite{Besevic2026_0702}, only $S_{d_{\mathrm{lo}}}$ was multiplied into the edge, complement, single-mode Hessian, degree, and diagonal blocks. Generalizing these five localized block families to \emph{every} active localizer $S_{\mathrm{loc}}$ (\code{locEdgeSym}, \code{locCompSym}, \code{locHess1}, \code{locDeg0}, \code{locDiag0} in \code{FarRelaxation.lean}) and subdividing the $|\rho_1|$ interval finely prevents the SDP relaxation from forming a spurious $2\times$ convex mixture between a low-$|\rho_1|$ near-square pseudomeasure and a high-$|\rho_1|$ off-square pseudomeasure.
+  \item \textbf{Sparse seventh-harmonic tier \code{sp7_H9_allloc}:} On the top-left corner $D_4 \in [\frac{9}{10}, 1]$, $|\rho_1| \in [0, \frac{1}{20}]$, the $S_7$-type $7$-gon chimera survives even \code{sp8_H9_allloc} because its primary harmonic resonance lives at order $7$ rather than order $8$. Replacing $\pm 8$ by $\pm 7$ in the multiplier set,
+  \[
+    \mathcal{S}_m = \{-7, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 7\}, \qquad H = 9,
+  \]
+  eliminates this $7$-gon chimera in a single leaf (Leaf~138) while keeping every Fourier index strictly inside the $[-12, 12]$ kernel envelope of \code{FarRelaxation.lean}.
+  \item \textbf{Shared-dyadic $2^{-52}$ certificate rounding:} Rationalizing all Cholesky factors and scalar multipliers onto a common power-of-two grid ($2^{-36}$ for easy leaves, $2^{-52}$ for deep leaves) eliminates denominator explosion while preserving exact integer Farkas negativity inside 64-bit bit-packed GMP streams (\code{decodeFarBlocks64}) in the Lean~4 kernel.
+\end{enumerate}
+
+\begin{proposition}[Far-Region Certificate at $0.699$]\label{prop:far}
+For $\mu = \frac{699}{1000}$ and $\Delta = \frac{1}{2500000}$, the rectangle $[\Delta, 1] \times [0, \frac{301}{1000}]$ is covered without gaps by $26$ atomic $D_4$-strips partitioned into $141$ exact rational Farkas leaves across four tiers:
+\begin{itemize}
+  \item $26$ leaves at tier \code{45478} ($\mathcal{S}_m = \{-4, \dots, 4\}$, $H = 5$),
+  \item $23$ leaves at tier \code{57588_allloc} ($\mathcal{S}_m = \{-5, \dots, 5\}$, $H = 7$, full \code{use_all_loc}),
+  \item $91$ leaves at tier \code{sp8_H9_allloc} ($\mathcal{S}_m = \{-8, -5, \dots, 5, 8\}$, $H = 9$, full \code{use_all_loc}),
+  \item $1$ leaf (Leaf~138 on $D_4 \in [\frac{9}{10}, 1]$, $|\rho_1| \in [0, \frac{1}{20}]$) at tier \code{sp7_H9_allloc} ($\mathcal{S}_m = \{-7, -5, \dots, 5, 7\}$, $H = 9$, full \code{use_all_loc}).
+\end{itemize}
+Every leaf satisfies $b_0 + \sum_{k \neq 0} |r_k| < 0$ in exact rational and integer arithmetic, with worst normalized margin $-8.3226 \times 10^{-15} < 0$ (Leaf~7 on $D_4 \in [\frac{3}{5000000}, \frac{1}{1000000}]$, $|\rho_1| \in [\frac{1}{40}, \frac{7}{200}]$). Hence no linearly stable macrostate at $\mu = 0.699$ can have $D_4 \in [\Delta, 1]$.
+\end{proposition}
+
+\section{Near Region: 6-Case Rational Pythagorean Rhombus and \texttt{E\_4cut}}\label{sec:near}
+
+In the Near Region $0 < D_4 \le \Delta = \frac{1}{2500000} = 4 \times 10^{-7}$, rotating $\rho_4$ onto $\R_{> 0}$ partitions vertices into four core arcs around $\{0, \pi/2, \pi, 3\pi/2\}$ of tightened half-width $h = \frac{6}{125} = 0.048$ (cluster masses $X_0, X_1, X_2, X_3$) plus stray mass $\beta \le 1.0884 \times 10^{-5}$, second moment $\Phi \le 2.5077 \times 10^{-8}$, angular shift $\alpha \le 1.5836 \times 10^{-4}$, opposite-cluster interaction $O_{\mathrm{opp}} \le O^* = 6.0182 \times 10^{-6}$, and cluster bounds $m_3 \le X_r \le M$ with $m_3 \approx 0.19891$ and $M \approx 0.30103$ ($h_{2,\mathrm{cap}} = \frac{8773}{12500} = 0.70184$).
+
+We retain the cubic virial parameter $k = \frac{7}{5} = 1.4$ and the exact four-line $4$-cut torque-degree inequality \code{E_4cut} from~\cite{Besevic2026_0702}:
+\[
+  X_r(\mu - X_r) \;\le\; 2 X_s X_{s+1} + \varepsilon_{r,s}
+  \qquad \bigl(r, s \in \Z/4\Z\bigr),
+\]
+where $\varepsilon_{r,s} = \varepsilon_{\mathrm{opp}}$ for $s \in \{r, r - 1\}$ and $\varepsilon_{r,s} = \varepsilon_{\mathrm{4cut}} = 3\,\mathrm{d}K + O^* + M\beta$ otherwise. Note that $m_3 < 0.20$ and $M > 0.30$ at $\mu = 0.699$, so the feasible cluster-mass simplex is slightly wider than at $0.702$. Splitting the even-odd imbalance $\mathrm{diff} = (X_0 + X_2) - (X_1 + X_3) \ge 0$ into six intervals and tuning six exact \emph{Rational Pythagorean Rhombus} parameters
+\[
+  \bigl(a(t),\, b(t)\bigr) \;=\; \Bigl(\frac{1 - 2t - t^2}{1 + t^2},\; \frac{1 + 2t - t^2}{1 + t^2}\Bigr),
+  \qquad a(t)^2 + b(t)^2 = 2 \ \text{exactly in }\Q,
+\]
+recovers strictly positive coercivity and AM--GM absorption $4 B' E' / S^* \ge 1.136\times > 1$ across the entire Near Region with zero changes to the audited Near-Region Lean theory (\code{NearBase.lean}, \code{NearMain.lean}, \code{NearStray.lean}, and \code{NearChecker.lean} are reused bit-for-bit identically from~\cite{Besevic2026_0702}!). Table~\ref{tab:near} reports the exact parameters and box counts across all six cases.
+
+\begin{table}[t]
+  \centering
+  \caption{Exact $6$-Case Rational Pythagorean Rhombus Near-Region certificate at $\mu = 699/1000$, $\Delta = 1/2500000 = 4 \times 10^{-7}$, $h = 6/125$, $k = 7/5$.}
+  \label{tab:near}
+  \smallskip
+  \scriptsize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{@{}clllllrrr@{}}
+    \toprule
+    Case & $\mathrm{diff}$ interval & $t$ & Rhombus $(a, b)$ & $g_B$ & $4 B' E' / S^*$ & Main $3$D & \code{E_4cut} & Stray $2$D \\
+    \midrule
+    0 & $[0,\; 3/100]$ & $1/140$ & $(19319/19601,\; 19879/19601)$ & $0.028$ & $1.356\times$ & $9{,}008$ & $4{,}122$ & $69{,}328$ \\
+    1 & $[3/100,\; 3/50]$ & $1/50$ & $(2399/2501,\; 2599/2501)$ & $0.030$ & $1.136\times$ & $3{,}952$ & $1{,}620$ & $85{,}813$ \\
+    2 & $[3/50,\; 9/100]$ & $1/26$ & $(623/677,\; 727/677)$ & $0.042$ & $1.216\times$ & $2{,}311$ & $966$ & $56{,}759$ \\
+    3 & $[9/100,\; 1/8]$ & $1/19$ & $(161/181,\; 199/181)$ & $0.054$ & $2.195\times$ & $1{,}910$ & $789$ & $69{,}231$ \\
+    4 & $[1/8,\; 4/25]$ & $1/15$ & $(97/113,\; 127/113)$ & $0.066$ & $1.292\times$ & $861$ & $310$ & $52{,}045$ \\
+    5 & $[4/25,\; 1]$ & $1/16$ & $(223/257,\; 287/257)$ & $0.066$ & $1.352\times$ & $731$ & $250$ & $55{,}998$ \\
+    \midrule
+    \textbf{Total} & $[0,\; 1]$ & --- & --- & --- & $\ge 1.136\times$ & $\mathbf{18{,}773}$ & $\mathbf{8{,}057}$ & $\mathbf{389{,}174}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Relation to Dynamical Almost-Global Synchronization ($\mug \le 0.702$)}\label{sec:dynamics}
+
+It is essential to distinguish carefully between the two thresholds $\muc$ and $\mug$ below $0.700$:
+\begin{itemize}
+  \item \textbf{Static threshold ($\muc \le 0.699$, this paper):} Theorem~\ref{thm:main} proves \emph{unconditionally} that every equilibrium with $D_4 > 0$ is a strict saddle, every flat equilibrium is a square state ($D_4 = 0$), and no unsynchronized square state is a local minimum (via the cubic rigid-rotation escape valid for all $\mu > \frac{1}{2}$).
+  \item \textbf{Dynamical threshold ($\mug \le 0.702$, companion work~\cite{Besevic2026_0702}):} Below $\mu = \frac{7}{10}$, the $3$-dimensional center-manifold reduction with a $4$-dimensional Hessian kernel and uniform transverse spectral gap $\lambda_\perp \ge 5 n (\mu - \frac{7}{10})$ fails sharply. Specifically, for every $k \ge 1$, the $(7k - 1)$-regular disconnected-corner blow-up graph $G_{10k}$ on $n = 10k$ vertices with corners $V_0 = V_{0a} \sqcup V_{0b}$ ($|V_{0a}| = |V_{0b}| = k$), $V_1$ ($|V_1| = 3k$), $V_2 = V_{2a} \sqcup V_{2b}$ ($|V_{2a}| = |V_{2b}| = k$), $V_3$ ($|V_3| = 3k$)---containing all adjacent-corner edges, zero opposite-corner edges, and no edges between $V_{0a}$ and $V_{0b}$ (nor between $V_{2a}$ and $V_{2b}$)---attains exact density $(\deg(v) + 1)/n = \frac{7}{10}$ (and deleting edges yields examples at $\mu = 0.699$) while admitting an exact $1$-dimensional family of flat square equilibria with $\lambda_\perp = 0$ and kernel dimension $\ge 5$ (up to $6$).
+\end{itemize}
+Consequently, while Theorem~\ref{thm:main} certifies $\muc \le 0.699 < 0.700$ unconditionally and rules out every non-square flat equilibrium down to $0.699$, extending the dynamical almost-global synchronization bound $\mug$ below $0.700$ requires analyzing higher-dimensional ($\ge 4$D modulo global rotation) degenerate center manifolds at disconnected-corner square states. Thus the current best certified thresholds stand at
+\[
+  0.6929077\ldots \;\le\; \muc \;\le\; 0.699, \qquad
+  0.6929077\ldots \;\le\; \mug \;\le\; 0.702.
+\]
+
+\section{Unconditional Pure-Kernel Lean~4.36.0 Formalization and Independent Audit}\label{sec:lean}
+
+The entire proof of Theorem~\ref{thm:main} is formally verified \emph{unconditionally} inside the pure kernel of Lean~4.36.0 with Mathlib in \code{lean/KuramotoSync/}. To minimize auditor burden, nine core modules (\code{TrigBounds.lean}, \code{Macrostate.lean}, \code{OrderBounds.lean}, \code{LowerBound.lean}, \code{SquareStates.lean}, \code{NearBase.lean}, \code{NearMain.lean}, \code{NearStray.lean}, and \code{NearChecker.lean}) are kept \textbf{bit-for-bit identical} to our previously audited $0.702$ repository~\cite{Besevic2026_0702}, with only the minimal, sound extension of the five localized block constructors in \code{FarRelaxation.lean} to accept any \code{LocKind}.
+
+All certificate checks execute inside the pure Lean kernel via \code{decide +kernel} on bit-packed GMP \code{Nat}/\code{Int} streams:
+\begin{itemize}
+  \item \textbf{Far Region (\code{FarCover.far_region_impossible_699}):} $141$ Farkas leaves sliced into $512$ balanced integer-checked parts sharded across \code{CertFar/Far01.lean}..\code{Far36.lean}.
+  \item \textbf{Near Region (\code{NearCover.near_region_impossible_699}):} $6$ Pythagorean Rhombus cases comprising $315$ bit-packed binary subtrees ($407{,}947$ boxes total, zero fixed-point refinements needed at scale $10^{12}$) sharded across \code{CertNear/Shard01.lean}..\code{Shard36.lean}.
+  \item \textbf{Strict Kernel \& Axiom Audit (\code{CheckAxioms.lean}):} Continuous integration enforces zero occurrences of \code{sorry}, \code{admit}, \code{native_decide}, \code{axiom}, \code{unsafe}, \code{partial}, \code{implemented_by}, or \code{extern}, and verifies via \texttt{\#print axioms} that all $10$ exported theorems (\code{kuramoto_global_sync_699}, \code{kuramoto_global_sync_699_plus_one}, \code{macrostate_sync_699}, \code{far_region_impossible_699}, \code{near_region_impossible_699}, \code{square_states_sync}, \code{flat_eq_D4_zero_699}, \code{flat_eq_D4_zero_699_plus_one}, \code{equilibrium_D4_pos_is_strict_saddle_699}, and \code{s7_threshold_enclosure_699}) depend strictly on the three standard Lean axioms \code{propext}, \code{Classical.choice}, and \code{Quot.sound}.
+  \item \textbf{Independent Stdlib-Only Rational Verifier:} \code{verifier/verify_699.py} uses strictly Python~3.12 standard-library \code{fractions.Fraction} (zero floating-point arithmetic in any mathematical check, zero external packages, SHA-256 verified against \code{verifier/SHA256SUMS}) to independently re-verify all $141$ Far Farkas leaves and all $407{,}947$ Near boxes directly from the compressed exact JSON certificates.
+\end{itemize}
+
+\section*{Acknowledgments}
+
+The author thanks Google Gemini Neon for computational and formalization assistance in developing the all-localizer Far relaxation, the \code{sp7_H9_allloc} tier, the $6$-case Pythagorean Rhombus certificate, and the sharded Lean~4.36.0 formalization.
+
+\begin{thebibliography}{15}
+\raggedright
+
+\bibitem{Taylor2012}
+R.~Taylor,
+\emph{There is no non-zero stable fixed point for dense networks in the homogeneous Kuramoto model},
+J.~Phys.~A: Math.~Theor.~\textbf{45} (2012), 055102.
+
+\bibitem{CM2015}
+E.~A.~Canale and P.~Monz\'on,
+\emph{Exotic equilibria of Harary graphs and a new minimum degree lower bound for synchronization},
+Chaos~\textbf{25} (2015), 023106.
+
+\bibitem{LXB2019}
+S.~Ling, R.~Xu, and A.~S.~Bandeira,
+\emph{On the landscape of synchronization networks: A perspective from nonconvex optimization},
+SIAM J.~Optim.~\textbf{29} (2019), 1879--1907.
+
+\bibitem{LS2020}
+J.~Lu and S.~Steinerberger,
+\emph{Synchronization of Kuramoto oscillators in dense networks},
+Nonlinearity~\textbf{33} (2020), 5905--5918.
+
+\bibitem{TSS2020}
+A.~Townsend, M.~Stillman, and S.~H.~Strogatz,
+\emph{Dense networks that do not synchronize and sparse ones that do},
+Chaos~\textbf{30} (2020), 083142.
+
+\bibitem{YTT2021}
+R.~Yoneda, T.~Tatsukawa, and J.~Teramae,
+\emph{The lower bound of the network connectivity guaranteeing in-phase synchronization},
+Chaos~\textbf{31} (2021), 063124.
+
+\bibitem{KST2021}
+M.~Kassabov, S.~H.~Strogatz, and A.~Townsend,
+\emph{Sufficiently dense Kuramoto networks are globally synchronizing},
+Chaos~\textbf{31} (2021), 073135.
+
+\bibitem{Canale2022}
+E.~A.~Canale,
+\emph{From weighted to unweighted graphs in Synchronizing Graph Theory},
+arXiv:2209.06362 (2022).
+
+\bibitem{LepsveridzeZhang2026}
+S.~Lepsveridze and S.~Zhang,
+\emph{Graphs with connectivity $3/4 - \varepsilon$ are globally synchronizing},
+arXiv:2608.20010 (2026).
+
+\bibitem{OKeeffe2026Lower}
+K.~P.~O'Keeffe,
+\emph{Beyond 11/16: dense Kuramoto networks that resist synchrony},
+arXiv:2610.21271 (2026).
+
+\bibitem{OKeeffe2026Upper}
+K.~P.~O'Keeffe,
+\emph{Below 3/4: the critical connectivity of Kuramoto networks is at most 0.717},
+arXiv:2611.40684 (2026).
+
+\bibitem{OKeeffe2026Global}
+K.~P.~O'Keeffe,
+\emph{Below 3/4: Kuramoto networks with connectivity 0.717 are globally synchronizing},
+arXiv:2612.02130 (2026).
+
+\bibitem{Besevic2026_0702}
+I.~Besevic,
+\emph{Global Synchronization of Dense Kuramoto Networks at Connectivity $0.702$: Breaking the $0.01$ Gap Barrier with Pure-Kernel Lean~4 Verification},
+Zenodo \code{10.5281/zenodo.24942826}, HexagonMath \code{hexagon:2612.00700},
+\url{https://github.com/ivan-fr/kuramoto-sync-0702} (December 2026).
+
+\end{thebibliography}
+
+\end{document}

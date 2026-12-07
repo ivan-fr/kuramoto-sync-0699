@@ -1,0 +1,225 @@
+name: Kuramoto Synchronization Barrier Breakthrough (mu_c <= 0.699) Formal & Exact Verification CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  lean4-core:
+    name: Lean 4.36.0 Core Theory
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Fetch Mathlib cache and build core modules
+        working-directory: lean
+        run: |
+          lake exe cache get
+          lake build \
+            KuramotoSync.TrigBounds \
+            KuramotoSync.Macrostate \
+            KuramotoSync.LowerBound \
+            KuramotoSync.OrderBounds \
+            KuramotoSync.FarRelaxation \
+            KuramotoSync.SquareStates \
+            KuramotoSync.FlatEquilibrium \
+            KuramotoSync.NearChecker \
+            KuramotoSync.CertNear.Params
+      - name: Upload core build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-build-core
+          path: lean/.lake/build
+          include-hidden-files: true
+          retention-days: 1
+
+  lean4-shards:
+    name: Lean 4.36.0 Shard (${{ matrix.shard }})
+    needs: lean4-core
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shard: far-1
+            targets: KuramotoSync.CertFar.Far01 KuramotoSync.CertFar.Far02 KuramotoSync.CertFar.Far03 KuramotoSync.CertFar.Far04
+          - shard: far-2
+            targets: KuramotoSync.CertFar.Far05 KuramotoSync.CertFar.Far06 KuramotoSync.CertFar.Far07 KuramotoSync.CertFar.Far08
+          - shard: far-3
+            targets: KuramotoSync.CertFar.Far09 KuramotoSync.CertFar.Far10 KuramotoSync.CertFar.Far11 KuramotoSync.CertFar.Far12
+          - shard: far-4
+            targets: KuramotoSync.CertFar.Far13 KuramotoSync.CertFar.Far14 KuramotoSync.CertFar.Far15 KuramotoSync.CertFar.Far16
+          - shard: far-5
+            targets: KuramotoSync.CertFar.Far17 KuramotoSync.CertFar.Far18 KuramotoSync.CertFar.Far19 KuramotoSync.CertFar.Far20
+          - shard: far-6
+            targets: KuramotoSync.CertFar.Far21 KuramotoSync.CertFar.Far22 KuramotoSync.CertFar.Far23 KuramotoSync.CertFar.Far24
+          - shard: far-7
+            targets: KuramotoSync.CertFar.Far25 KuramotoSync.CertFar.Far26 KuramotoSync.CertFar.Far27 KuramotoSync.CertFar.Far28
+          - shard: far-8
+            targets: KuramotoSync.CertFar.Far29 KuramotoSync.CertFar.Far30 KuramotoSync.CertFar.Far31 KuramotoSync.CertFar.Far32
+          - shard: far-9
+            targets: KuramotoSync.CertFar.Far33 KuramotoSync.CertFar.Far34 KuramotoSync.CertFar.Far35 KuramotoSync.CertFar.Far36
+          - shard: near-1
+            targets: KuramotoSync.CertNear.Shard01 KuramotoSync.CertNear.Shard02 KuramotoSync.CertNear.Shard03
+          - shard: near-2
+            targets: KuramotoSync.CertNear.Shard04 KuramotoSync.CertNear.Shard05 KuramotoSync.CertNear.Shard06
+          - shard: near-3
+            targets: KuramotoSync.CertNear.Shard07 KuramotoSync.CertNear.Shard08 KuramotoSync.CertNear.Shard09
+          - shard: near-4
+            targets: KuramotoSync.CertNear.Shard10 KuramotoSync.CertNear.Shard11 KuramotoSync.CertNear.Shard12
+          - shard: near-5
+            targets: KuramotoSync.CertNear.Shard13 KuramotoSync.CertNear.Shard14 KuramotoSync.CertNear.Shard15
+          - shard: near-6
+            targets: KuramotoSync.CertNear.Shard16 KuramotoSync.CertNear.Shard17 KuramotoSync.CertNear.Shard18
+          - shard: near-7
+            targets: KuramotoSync.CertNear.Shard19 KuramotoSync.CertNear.Shard20 KuramotoSync.CertNear.Shard21
+          - shard: near-8
+            targets: KuramotoSync.CertNear.Shard22 KuramotoSync.CertNear.Shard23 KuramotoSync.CertNear.Shard24
+          - shard: near-9
+            targets: KuramotoSync.CertNear.Shard25 KuramotoSync.CertNear.Shard26 KuramotoSync.CertNear.Shard27
+          - shard: near-10
+            targets: KuramotoSync.CertNear.Shard28 KuramotoSync.CertNear.Shard29 KuramotoSync.CertNear.Shard30
+          - shard: near-11
+            targets: KuramotoSync.CertNear.Shard31 KuramotoSync.CertNear.Shard32 KuramotoSync.CertNear.Shard33
+          - shard: near-12
+            targets: KuramotoSync.CertNear.Shard34 KuramotoSync.CertNear.Shard35 KuramotoSync.CertNear.Shard36
+          - shard: near-theory
+            targets: KuramotoSync.NearStray
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Fetch Mathlib cache
+        working-directory: lean
+        run: lake exe cache get
+      - name: Download core build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: lean-build-core
+          path: lean/.lake/build
+      - name: Build shard targets and stage delta
+        working-directory: lean
+        run: |
+          python3 -c '
+          import os, json
+          base = ".lake/build"
+          before = set()
+          for r, _, fs in os.walk(base):
+              for f in fs:
+                  before.add(os.path.relpath(os.path.join(r, f), base))
+          open("/tmp/before.json", "w").write(json.dumps(sorted(before)))
+          '
+          lake build ${{ matrix.targets }}
+          python3 -c '
+          import os, json, shutil
+          base = ".lake/build"
+          out = "/tmp/shard-build"
+          os.makedirs(out, exist_ok=True)
+          before = set(json.load(open("/tmp/before.json")))
+          copied = 0
+          for r, _, fs in os.walk(base):
+              for f in fs:
+                  rel = os.path.relpath(os.path.join(r, f), base)
+                  if rel not in before:
+                      dst = os.path.join(out, rel)
+                      os.makedirs(os.path.dirname(dst), exist_ok=True)
+                      shutil.copy2(os.path.join(r, f), dst)
+                      copied += 1
+          print(f"Staged {copied} shard build files")
+          '
+      - name: Upload shard build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-build-${{ matrix.shard }}
+          path: /tmp/shard-build
+          include-hidden-files: true
+          retention-days: 1
+
+  lean4:
+    name: Lean 4.36.0 Final Build & Strict Axiom Audit
+    needs: [lean4-core, lean4-shards]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Fetch Mathlib cache
+        working-directory: lean
+        run: lake exe cache get
+      - name: Download core and shard build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: lean-build-*
+          path: lean/.lake/build
+          merge-multiple: true
+      - name: Final build and axiom dump
+        working-directory: lean
+        run: |
+          lake build
+          lake env lean CheckAxioms.lean | tee axioms.log
+      - name: Verify standard axioms only
+        working-directory: lean
+        run: |
+          python3 -c '
+          import re
+          text = open("axioms.log").read()
+          matches = re.findall(r"'\''[^'\'']+'\'' depends on axioms: \[([^\]]+)\]", text, flags=re.S)
+          assert len(matches) == 10, f"Expected 10 audited theorems, got {len(matches)}"
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          for m in matches:
+              axioms = {a.strip() for a in m.split(",") if a.strip()}
+              assert axioms <= allowed, f"Disallowed axiom in: {m}"
+          print(f"All {len(matches)} theorems use only standard axioms: {sorted(allowed)}")
+          '
+      - name: Audit forbidden keywords
+        working-directory: lean
+        run: |
+          if grep -rnE "\b(sorry|admit|native_decide|axiom|unsafe|partial|implemented_by|extern)\b" KuramotoSync KuramotoSync.lean; then
+            echo "Forbidden keyword detected!"
+            exit 1
+          fi
+          echo "Audit passed: zero forbidden keywords."
+
+  python-exact:
+    name: Independent Stdlib-Only Exact Rational Verifier & SHA-256 Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify SHA-256 checksums and exact certificates
+        run: |
+          sha256sum -c verifier/SHA256SUMS
+          python3 verifier/verify_699.py
+
+  latex-paper:
+    name: Pure 7-bit ASCII Check & Tectonic PDF Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify pure 7-bit ASCII LaTeX
+        run: |
+          python3 -c '
+          data = open("paper/main.tex", "rb").read()
+          assert all(b < 128 for b in data), "Non-ASCII byte found!"
+          print("Pure 7-bit ASCII verified.")
+          '
+      - uses: wtfjoke/setup-tectonic@v3
+      - name: Compile PDF
+        working-directory: paper
+        run: tectonic main.tex
+      - name: Upload compiled PDF artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: paper-pdf
+          path: paper/main.pdf
+          retention-days: 7

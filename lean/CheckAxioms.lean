@@ -1,0 +1,12 @@
+import KuramotoSync
+
+#print axioms KuramotoSync.kuramoto_global_sync_699
+#print axioms KuramotoSync.kuramoto_global_sync_699_plus_one
+#print axioms KuramotoSync.macrostate_sync_699
+#print axioms KuramotoSync.FarCover.far_region_impossible_699
+#print axioms KuramotoSync.NearCover.near_region_impossible_699
+#print axioms KuramotoSync.SquareStates.square_states_sync
+#print axioms KuramotoSync.flat_eq_D4_zero_699
+#print axioms KuramotoSync.flat_eq_D4_zero_699_plus_one
+#print axioms KuramotoSync.equilibrium_D4_pos_is_strict_saddle_699
+#print axioms KuramotoSync.s7_threshold_enclosure_699
