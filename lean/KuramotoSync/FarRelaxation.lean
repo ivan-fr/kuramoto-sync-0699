@@ -2976,6 +2976,7 @@ private lemma addFarBlock_nonneg_rest {m : ℕ} {ss : ScaledSpec} {T : Macrostat
         dsimp only at he
         have hloc := locScaledTerms_eq T hSS loc
         dsimp only at hloc ⊢
+        simp only [add_assoc]
         change mp'.eval T + _ = mp'.eval T + (mult : ℝ) * (2 * (ss.D : ℝ) ^ 2 * evalLoc T ss.spec loc *
           ∑ pq : Fin m × Fin m, T.N pq.1 pq.2 * (starRingEnd ℂ (g pq i) * g pq j).re)
         rw [show (∑ pq : Fin m × Fin m, T.N pq.1 pq.2 * (starRingEnd ℂ (g pq i) * g pq j).re) = _ from he]
@@ -3044,6 +3045,7 @@ private lemma addFarBlock_nonneg_rest {m : ℕ} {ss : ScaledSpec} {T : Macrostat
         rw [hWsum, hWsum] at he
         have hloc := locScaledTerms_eq T hSS loc
         dsimp only at hloc ⊢
+        simp only [add_assoc]
         change mp'.eval T + _ = mp'.eval T + (mult : ℝ) * (2 * (ss.D : ℝ) ^ 2 * evalLoc T ss.spec loc *
           ∑ pq : Fin m × Fin m, W pq.1 pq.2 * (starRingEnd ℂ (g pq i) * g pq j).re)
         rw [show (∑ pq : Fin m × Fin m, W pq.1 pq.2 * (starRingEnd ℂ (g pq i) * g pq j).re) = _ from he]
