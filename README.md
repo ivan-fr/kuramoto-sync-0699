@@ -1,6 +1,8 @@
 # Breaking the `0.700` Kuramoto Synchronization Barrier (`μ_c <= μ_g <= 0.699`)
 
 [![CI](https://github.com/ivan-fr/kuramoto-sync-0699/actions/workflows/ci.yml/badge.svg)](https://github.com/ivan-fr/kuramoto-sync-0699/actions/workflows/ci.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24972275.svg)](https://doi.org/10.5281/zenodo.24972275)
+[![HexagonMath](https://img.shields.io/badge/HexagonMath-2612.00800-purple.svg)](https://hexagonmath.org/2612.00800)
 [![Preprint PDF](https://img.shields.io/badge/Preprint-PDF-blue.svg)](paper/main.pdf)
 
 **Historic World Record (Verified in Pure-Kernel Lean 4.36.0):** For every finite simple graph $G = (V, E)$ on $n \ge 1$ vertices with minimum degree $\delta(G) \ge \frac{699}{1000}(n - 1)$ (more generally, $\deg_G(v) + 1 \ge \frac{699}{1000}\,n$ for all $v \in V$):
