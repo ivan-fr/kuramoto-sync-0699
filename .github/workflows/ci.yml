@@ -1,4 +1,4 @@
-name: Kuramoto Synchronization Barrier Breakthrough (mu_c <= 0.699) Formal & Exact Verification CI
+name: Kuramoto Synchronization Barrier Breakthrough (mu_c <= mu_g <= 0.699) Formal & Exact Verification CI
 
 on:
   push:
@@ -26,7 +26,9 @@ jobs:
             KuramotoSync.OrderBounds \
             KuramotoSync.FarRelaxation \
             KuramotoSync.SquareStates \
-            KuramotoSync.FlatEquilibrium \
+            KuramotoSync.GlobalDynamics \
+            KuramotoSync.KuramotoODE \
+            KuramotoSync.StrictSaddleNull \
             KuramotoSync.NearChecker \
             KuramotoSync.CertNear.Params
       - name: Upload core build artifacts
@@ -141,9 +143,131 @@ jobs:
           include-hidden-files: true
           retention-days: 1
 
+  lean4-dynamics-1:
+    name: Lean 4.36.0 Dynamics Stage 1 (Components, Spec, Flow)
+    needs: lean4-core
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Fetch Mathlib cache
+        working-directory: lean
+        run: lake exe cache get
+      - name: Download core build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: lean-build-core
+          path: lean/.lake/build
+      - name: Build dynamics stage 1 and stage delta
+        working-directory: lean
+        run: |
+          python3 -c '
+          import os, json
+          base = ".lake/build"
+          before = set()
+          for r, _, fs in os.walk(base):
+              for f in fs:
+                  before.add(os.path.relpath(os.path.join(r, f), base))
+          open("/tmp/before.json", "w").write(json.dumps(sorted(before)))
+          '
+          lake build \
+            KuramotoSync.SquareComponents \
+            KuramotoSync.QuadricCubicSpec \
+            KuramotoSync.QuadricCubicFlow
+          python3 -c '
+          import os, json, shutil
+          base = ".lake/build"
+          out = "/tmp/shard-build"
+          os.makedirs(out, exist_ok=True)
+          before = set(json.load(open("/tmp/before.json")))
+          copied = 0
+          for r, _, fs in os.walk(base):
+              for f in fs:
+                  rel = os.path.relpath(os.path.join(r, f), base)
+                  if rel not in before:
+                      dst = os.path.join(out, rel)
+                      os.makedirs(os.path.dirname(dst), exist_ok=True)
+                      shutil.copy2(os.path.join(r, f), dst)
+                      copied += 1
+          print(f"Staged {copied} dynamics-1 build files")
+          '
+      - name: Upload dynamics stage 1 artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-build-dynamics-1
+          path: /tmp/shard-build
+          include-hidden-files: true
+          retention-days: 1
+
+  lean4-dynamics-2:
+    name: Lean 4.36.0 Dynamics Stage 2 (Saddle & CenterShadowing699)
+    needs: [lean4-core, lean4-dynamics-1]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Fetch Mathlib cache
+        working-directory: lean
+        run: lake exe cache get
+      - name: Download core and dynamics-1 artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: lean-build-core
+          path: lean/.lake/build
+      - name: Overlay dynamics-1 artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: lean-build-dynamics-1
+          path: lean/.lake/build
+      - name: Build dynamics stage 2 and stage delta
+        working-directory: lean
+        run: |
+          python3 -c '
+          import os, json
+          base = ".lake/build"
+          before = set()
+          for r, _, fs in os.walk(base):
+              for f in fs:
+                  before.add(os.path.relpath(os.path.join(r, f), base))
+          open("/tmp/before.json", "w").write(json.dumps(sorted(before)))
+          '
+          lake build \
+            KuramotoSync.QuadricCubicSaddle \
+            KuramotoSync.CenterShadowing699
+          python3 -c '
+          import os, json, shutil
+          base = ".lake/build"
+          out = "/tmp/shard-build"
+          os.makedirs(out, exist_ok=True)
+          before = set(json.load(open("/tmp/before.json")))
+          copied = 0
+          for r, _, fs in os.walk(base):
+              for f in fs:
+                  rel = os.path.relpath(os.path.join(r, f), base)
+                  if rel not in before:
+                      dst = os.path.join(out, rel)
+                      os.makedirs(os.path.dirname(dst), exist_ok=True)
+                      shutil.copy2(os.path.join(r, f), dst)
+                      copied += 1
+          print(f"Staged {copied} dynamics-2 build files")
+          '
+      - name: Upload dynamics stage 2 artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-build-dynamics-2
+          path: /tmp/shard-build
+          include-hidden-files: true
+          retention-days: 1
+
   lean4:
     name: Lean 4.36.0 Final Build & Strict Axiom Audit
-    needs: [lean4-core, lean4-shards]
+    needs: [lean4-core, lean4-shards, lean4-dynamics-1, lean4-dynamics-2]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -172,7 +296,7 @@ jobs:
           import re
           text = open("axioms.log").read()
           matches = re.findall(r"'\''[^'\'']+'\'' depends on axioms: \[([^\]]+)\]", text, flags=re.S)
-          assert len(matches) == 10, f"Expected 10 audited theorems, got {len(matches)}"
+          assert len(matches) == 18, f"Expected 18 audited theorems, got {len(matches)}"
           allowed = {"propext", "Classical.choice", "Quot.sound"}
           for m in matches:
               axioms = {a.strip() for a in m.split(",") if a.strip()}

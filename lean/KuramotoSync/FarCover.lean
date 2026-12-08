@@ -3298,7 +3298,7 @@ theorem far_region_impossible_699 {m : ℕ} (T : Macrostate m)
   have hD4_le1 : T.D4 ≤ 1 := T.D4_le_one
   have hu : (1 / 2 : ℝ) < (699 : ℝ) / 1000 := by norm_num
   have hr1 : ‖T.rho 1‖ ≤ (301 : ℝ) / 1000 := by
-    have h := OrderBounds.norm_rho_one_le_one_sub_u hu T hLS hD4_pos
+    have h := OrderBounds.norm_rho1_le hu T hLS hD4_pos
     linarith
   have hr2 : ‖T.rho 2‖ ≤ (7019 : ℝ) / 10000 := norm_rho2_le_h2c T hLS hD4_pos
   rcases le_total T.D4 ((3 : ℝ) / 5000) with hd_le_12 | hd_ge_12

@@ -10,5 +10,12 @@ import KuramotoSync.NearMain
 import KuramotoSync.NearStray
 import KuramotoSync.FarCover
 import KuramotoSync.NearCover
-import KuramotoSync.FlatEquilibrium
+import KuramotoSync.GlobalDynamics
+import KuramotoSync.KuramotoODE
+import KuramotoSync.StrictSaddleNull
+import KuramotoSync.SquareComponents
+import KuramotoSync.QuadricCubicSpec
+import KuramotoSync.QuadricCubicFlow
+import KuramotoSync.QuadricCubicSaddle
+import KuramotoSync.CenterShadowing699
 import KuramotoSync.MainTheorem

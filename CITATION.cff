@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this formalization or certificate set, please cite it as below."
-title: "Breaking the 0.700 Kuramoto Synchronization Barrier: An Unconditional Pure-Kernel Lean 4 Proof that mu_c <= 0.699"
-version: "1.0.0"
+title: "Breaking the 0.700 Kuramoto Synchronization Barrier: Pure-Kernel Lean 4 Proofs that mu_c <= mu_g <= 0.699"
+version: "2.0.0"
 type: software
 authors:
   - family-names: "Besevic"
@@ -11,11 +11,13 @@ authors:
     affiliation: "Independent Researcher"
 repository-code: "https://github.com/ivan-fr/kuramoto-sync-0699"
 license: "MIT"
-date-released: "2026-12-07"
+date-released: "2026-12-08"
 keywords:
   - "Kuramoto model"
   - "global synchronization"
+  - "almost-global synchronization"
   - "critical connectivity"
+  - "center manifold"
   - "Lean 4"
   - "formal verification"
   - "Fourier moment relaxation"

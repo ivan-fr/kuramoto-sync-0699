@@ -17,7 +17,7 @@
   linkcolor=blue,
   citecolor=blue,
   urlcolor=blue,
-  pdftitle={Breaking the 0.700 Kuramoto Synchronization Barrier: An Unconditional Pure-Kernel Lean 4 Proof that mu_c <= 0.699},
+  pdftitle={Breaking the 0.700 Kuramoto Synchronization Barrier: Pure-Kernel Lean 4 Proofs that mu_c <= mu_g <= 0.699},
   pdfauthor={Ivan Besevic}
 }
 
@@ -39,7 +39,8 @@
 \newcommand{\muc}{\mu_c}
 \newcommand{\mug}{\mu_g}
 
-\title{Breaking the $0.700$ Kuramoto Synchronization Barrier: An Unconditional Pure-Kernel Lean~4 Proof that $\muc \le 0.699$}
+\title{Breaking the $0.700$ Kuramoto Synchronization Barrier:\\
+Pure-Kernel Lean~4 Proofs that $\muc \le \mug \le 0.699$}
 
 \author{
   Ivan Besevic\\
@@ -55,44 +56,44 @@
 \maketitle
 
 \begin{abstract}
-We break the longstanding $0.700$ barrier for the static global synchronization threshold of homogeneous Kuramoto networks: every finite simple graph $G = (V, E)$ on $n \ge 1$ vertices with minimum degree $\delta(G) \ge \frac{699}{1000}(n - 1)$ (more generally, $\deg_G(v) + 1 \ge \frac{699}{1000}\,n$ for every $v \in V$) has full synchronization as the unique local minimum of the Kuramoto energy $E_G(\theta) = \sum_{\{u,v\} \in E}(1 - \cos(\theta_u - \theta_v))$. More strongly, every \emph{flat equilibrium} ($\nabla E_G(\theta) = 0$, $\nabla^2 E_G(\theta) \succeq 0$) is a square state ($D_4(\theta) = 0$), so every equilibrium with $D_4(\theta) > 0$ is an ordinary strict saddle, and no unsynchronized square state can be a local minimum. Together with O'Keeffe's $S_7$ lower bound $\mu_0 = 0.6929077\ldots$ (\code{arXiv:2610.21271}), this establishes
+We break the longstanding $0.700$ barrier for \emph{both} the static ($\muc$) and dynamical almost-global ($\mug$) synchronization thresholds of homogeneous Kuramoto networks: every finite simple graph $G = (V, E)$ on $n \ge 1$ vertices with minimum degree $\delta(G) \ge \frac{699}{1000}(n - 1)$ (more generally, $\deg_G(v) + 1 \ge \frac{699}{1000}\,n$ for every $v \in V$) satisfies:
+(1)~\emph{Static global synchronization (unconditional):} full synchronization ($\cos(\theta_u - \theta_v) = 1$ for all $u, v$) is the unique local minimum of the Kuramoto energy $E_G(\theta) = \sum_{\{u,v\} \in E}(1 - \cos(\theta_u - \theta_v))$; every \emph{flat equilibrium} ($\nabla E_G(\theta) = 0$, $\nabla^2 E_G(\theta) \succeq 0$) is a square state ($D_4(\theta) = 0$), and every equilibrium with $D_4(\theta) > 0$ is an ordinary strict saddle;
+(2)~\emph{Dynamical almost-global synchronization (modulo only classical \L{}ojasiewicz 1963 and Fenichel 1971):} Lebesgue-almost every initial phase configuration $\theta_0 \in \R^V$ converges under the Kuramoto gradient flow $\dot\theta = -\nabla E_G(\theta)$ to a globally synchronized state. Together with O'Keeffe's $S_7$ lower bound $\mu_0 = 0.6929077\ldots$ (\code{arXiv:2610.21271}), this establishes
 \[
-  0.6929077\ldots \;\le\; \muc \;\le\; \frac{699}{1000} \;=\; 0.699 \;<\; 0.700,
+  0.6929077\ldots \;\le\; \muc \;\le\; \mug \;\le\; \frac{699}{1000} \;=\; 0.699 \;<\; 0.700,
 \]
-narrowing the open static synchronization gap to $0.00609$---a $74.7\%$ gap reduction over O'Keeffe's $0.717$ bound (\code{arXiv:2611.40684}, \code{arXiv:2612.02130}) and a $33.0\%$ gap reduction over our previous $0.702$ bound.
+narrowing the open window for \emph{both} thresholds to $0.00609$---a $74.7\%$ gap reduction over O'Keeffe's $0.717$ bound (\code{arXiv:2611.40684}, \code{arXiv:2612.02130}) and a $33.0\%$ gap reduction over our previous $0.702$ record.
 
-Four technical advances make crossing $0.700$ possible without leaving the $2$-particle Fourier hierarchy:
-(i) \emph{all-localizer coupling} (\code{use_all_loc}), multiplying the edge, complement, Hessian, degree, and diagonal blocks by all six scalar order-parameter localizers ($d_{\mathrm{lo}}, d_{\mathrm{hi}}, h_1, \ell_1, \mathrm{lin}, h_2$) together with fine $|\rho_1|$-band splitting, which eliminates the $2\times$ convex-mixture obstruction previously stalling at $0.700$;
-(ii) a targeted sparse seventh-harmonic tier \code{sp7_H9_allloc} ($\mathcal{S}_m = \{-7, -5, \dots, 5, 7\}$, $H = 9$), which eliminates the $7$-gon chimera on $D_4 \in [0.9, 1.0]$, $|\rho_1| \in [0, 0.05]$;
-(iii) exact shared-dyadic $2^{-52}$ certificate rounding, certifying all $141$ Far-Region Farkas leaves across $26$ atomic $D_4$-strips on $[\frac{1}{2500000}, 1] \times [0, \frac{301}{1000}]$ with worst normalized margin $-8.3226 \times 10^{-15} < 0$; and
-(iv) a $6$-case \emph{Rational Pythagorean Rhombus} Near-Region proof strengthened with the exact $4$-cut torque-degree inequality \code{E_4cut} at overlap cutoff $\Delta = \frac{1}{2500000} = 4 \times 10^{-7}$, certifying $18{,}773$ Main $3$D boxes ($8{,}057$ pruned directly by \code{E_4cut}) and $389{,}174$ Stray $2$D boxes ($407{,}947$ boxes total) with worst AM--GM absorption $1.136\times > 1$.
+Five technical advances overcome both the $0.700$ Fourier relaxation wall and the $\frac{7}{10}$ dynamical spectral-gap wall:
+(i)~\emph{all-localizer coupling} (\code{use_all_loc}) with fine $|\rho_1|$-band splitting, eliminating the $2\times$ convex-mixture obstruction;
+(ii)~the sparse seventh-harmonic tier \code{sp7_H9_allloc} ($\mathcal{S}_m = \{-7, -5, \dots, 5, 7\}$, $H = 9$), defeating the $7$-gon chimera on $D_4 \in [0.9, 1.0]$, $|\rho_1| \in [0, 0.05]$;
+(iii)~shared-dyadic $2^{-52}$ rounding certifying all $141$ Far-Region Farkas leaves across $26$ atomic $D_4$-strips on $[\frac{1}{2500000}, 1] \times [0, \frac{301}{1000}]$ with worst normalized margin $-8.3226 \times 10^{-15} < 0$;
+(iv)~a $6$-case \emph{Rational Pythagorean Rhombus} + \code{E_4cut} Near-Region proof at $\Delta = 4 \times 10^{-7}$ certifying $407{,}947$ boxes ($18{,}773$ Main $3$D + $389{,}174$ Stray $2$D) with worst AM--GM absorption $1.136\times > 1$; and
+(v)~a \emph{generalized disconnected-corner dynamical theory} valid all the way down to $\mu > \frac{11}{16} = 0.6875$: decomposing split square corners into $k_0, k_2 \in \{1, 2\}$ connected components (Hessian kernel dimension $4, 5, 6$; reduced center dimension $d = 1 + k_0 + k_2 \in \{3, 4, 5\}$) with uniform transverse spectral gap $\lambda_\perp > 0$ on $W^\perp$, and proving via a slow-clock + normal-hyperbolic cone analysis of the quadric-cubic potential $P(x_0, y) = x_0 Q(y)$ that even the continuous null-cone critical manifold $Z = \{x_0 = 0,\; Q(y) = 0\}$ (such as the $1$D saddle family on the $10k$-vertex graph $G_{10k}$ at $\mu \le \frac{7}{10}$) has a Lebesgue-null stable basin.
 
-The entire proof is formally verified \textbf{unconditionally} (zero external hypotheses, zero dynamical assumptions) inside the pure kernel of Lean~4.36.0 with Mathlib (\code{decide +kernel}, zero \code{sorry}, \code{admit}, \code{native_decide}, \code{unsafe}, \code{partial}, or custom axioms; strictly \code{propext}, \code{Classical.choice}, and \code{Quot.sound} across all $10$ exported theorems), alongside a standalone stdlib-only exact rational Python verifier (\code{verifier/verify_699.py}, zero floating-point arithmetic). Finally, we explicitly separate the static bound $\muc \le 0.699$ proved here from the dynamical almost-global synchronization bound $\mug \le 0.702$ proved in our companion work, recalling the explicit $10k$-vertex disconnected-corner blow-up $G_{10k}$ at $\mu \le \frac{7}{10}$ that carries an exact $1$D family of flat square saddles with vanishing transverse spectral gap ($\lambda_\perp = 0$).
+All static theorems and the entire generalized dynamical transfer (strict-saddle nullity, component-block spectral gap, $d \in \{3, 4, 5\}$ quadric-cubic blow-up, and shadowing pullback) are formally verified inside the pure kernel of Lean~4.36.0 with Mathlib (\code{decide +kernel}, zero \code{sorry}, \code{admit}, \code{native_decide}, \code{unsafe}, \code{partial}, or custom axioms; strictly \code{propext}, \code{Classical.choice}, and \code{Quot.sound} across all $18$ audited theorems), accompanied by a standalone stdlib-only exact rational Python verifier (\code{verifier/verify_699.py}, zero floats).
 \end{abstract}
 
 \section{Introduction}
 
-Let $G = (V, E)$ be a finite simple graph on $n \ge 1$ vertices with adjacency matrix $A_{uv} \in \{0, 1\}$. The homogeneous Kuramoto energy on $G$ is
-\begin{equation}\label{eq:energy}
-  E_G(\theta) \;=\; \sum_{\{u,v\} \in E} \bigl(1 - \cos(\theta_u - \theta_v)\bigr)
-  \;=\; \frac{1}{2} \sum_{u, v \in V} A_{uv} \bigl(1 - \cos(\theta_u - \theta_v)\bigr)
-  \qquad (\theta \in \R^V),
-\end{equation}
-and the associated gradient flow on $\R^V$ (equivalently $\T^V$) is
-\begin{equation}\label{eq:flow}
-  \dot{\theta}_u \;=\; -\frac{\partial E_G}{\partial \theta_u}(\theta)
-  \;=\; -\sum_{v \in V} A_{uv} \sin(\theta_u - \theta_v) \qquad (u \in V).
-\end{equation}
-A phase vector $\theta \in \R^V$ is \emph{fully synchronized} if $\cos(\theta_u - \theta_v) = 1$ for all $u, v \in V$.
+Let $G = (V, E)$ be a finite simple graph on $n \ge 1$ vertices. The homogeneous Kuramoto energy on phase configurations $\theta \in \R^V$ is
+\[
+  E_G(\theta) \;=\; \sum_{\{u, v\} \in E} \bigl(1 - \cos(\theta_u - \theta_v)\bigr),
+\]
+whose negative gradient defines the homogeneous Kuramoto dynamical system
+\[
+  \dot\theta_u \;=\; -\frac{\partial E_G}{\partial \theta_u}(\theta)
+  \;=\; -\sum_{v : \{u, v\} \in E} \sin(\theta_u - \theta_v), \qquad u \in V.
+\]
+A graph $G$ is \emph{statically globally synchronizing} if every local minimum of $E_G$ is fully synchronized ($\cos(\theta_u - \theta_v) = 1$ for all $u, v \in V$), and \emph{dynamically almost-globally synchronizing} if Lebesgue-almost every initial configuration $\theta_0 \in \R^V$ converges under the gradient flow to a synchronized state. The corresponding extremal minimum-degree thresholds $\muc$ and $\mug$ are the infima of all $\mu \in [0, 1]$ such that every finite graph with $\delta(G) \ge \mu(n - 1)$ is statically (respectively, dynamically almost-globally) synchronizing, satisfying $\muc \le \mug$.
 
-Following Taylor~\cite{Taylor2012} and Kassabov--Strogatz--Townsend~\cite{KST2021}, two critical connectivity thresholds govern dense Kuramoto networks:
-\begin{itemize}
-  \item \emph{Static landscape synchronization ($\muc$):} the infimum of $\mu \in (0, 1]$ such that every finite simple graph $G$ on $n \ge 1$ vertices with minimum degree $\delta(G) \ge \mu(n - 1)$ has full synchronization as the unique local minimum of $E_G$.
-  \item \emph{Dynamical almost-global synchronization ($\mug$):} the infimum of $\mu \in (0, 1]$ such that for every finite simple graph $G$ with $\delta(G) \ge \mu(n - 1)$, Lebesgue-almost every initial condition $\theta(0) \in \T^n$ converges under~\eqref{eq:flow} to a fully synchronized state.
-\end{itemize}
-Always $\muc \le \mug$. In our companion paper~\cite{Besevic2026_0702} (Zenodo \code{10.5281/zenodo.24942826}, HexagonMath \code{hexagon:2612.00700}), we established $\muc \le \mug \le 0.702$ and identified two barriers near $\mu = \frac{7}{10} = 0.700$: a dynamical spectral-gap wall at $\mu = \frac{7}{10}$ (where the $10k$-vertex disconnected-corner blow-up $G_{10k}$ exhibits a $1$D saddle family with $\lambda_\perp = 0$), and an apparent Far-Region pseudomoment obstruction near $0.700$.
+In our companion work~\cite{Besevic2026_0702} (Zenodo \code{10.5281/zenodo.24942826}, HexagonMath \code{hexagon:2612.00700}), we established $\muc \le \mug \le 0.702$ in pure-kernel Lean~4.36.0 and identified two distinct walls at $\mu = \frac{7}{10} = 0.700$:
+\begin{enumerate}
+  \item a \emph{Far-Region pseudomoment wall} near $0.700$, where $2\times$ convex mixtures of low-$|\rho_1|$ and high-$|\rho_1|$ pseudomeasures and a $7$-gon chimera near $D_4 \in [0.9, 1.0]$ stalled earlier relaxations; and
+  \item a \emph{dynamical spectral-gap wall} at $\mu = \frac{7}{10}$, where the $4$-dimensional rigid-corner kernel breaks down: for every $k \ge 1$, the $(7k - 1)$-regular disconnected-corner blow-up graph $G_{10k}$ on $n = 10k$ vertices splits two opposite square corners into two disconnected pieces each, producing a $6$-dimensional Hessian kernel ($\lambda_\perp = 0$ on the $4$-corner orthogonal complement) and an explicit $1$-dimensional continuous family of flat square equilibria.
+\end{enumerate}
 
-The central surprise of the present work is that the \emph{static} barrier at $0.700$ is \emph{not} fundamental to the $2$-particle Fourier moment relaxation: by activating full scalar-localizer coupling across all six order-parameter constraints, splitting the $|\rho_1|$-axis finely to break convex mixtures, adding a single sparse seventh-harmonic leaf \code{sp7_H9_allloc} to defeat the $7$-gon chimera, and tightening the Near Region to $\Delta = 4 \times 10^{-7}$ with a $6$-case Rational Pythagorean Rhombus certificate, we shatter the $0.700$ barrier cleanly and unconditionally in pure-kernel Lean~4.36.0.
+The central breakthrough of the present work is that \emph{both} walls at $0.700$ fall completely---and inside pure-kernel Lean~4.36.0. First, full scalar-localizer coupling (\code{use_all_loc}), fine $|\rho_1|$-splitting, the sparse seventh-harmonic tier \code{sp7_H9_allloc}, and a $6$-case Rational Pythagorean Rhombus Near-Region certificate at $\Delta = 4 \times 10^{-7}$ push the flat-equilibrium exclusion and static bound unconditionally to $\muc \le \frac{699}{1000} = 0.699 < 0.700$. Second, we generalize the entire dynamical center-manifold theory to \emph{disconnected-corner square states} for every density $u > \frac{11}{16} = 0.6875$: decomposing each split corner into its $k_0, k_2 \in \{1, 2\}$ connected components restores a strictly positive transverse spectral gap $\lambda_\perp > 0$, reduces the center dynamics modulo global shift to a $d$-dimensional ($d = 1 + k_0 + k_2 \in \{3, 4, 5\}$) quadric-cubic potential $P(x_0, y) = x_0 Q(y)$ of indefinite signature $(k_2, k_0)$, and proves via a normal-hyperbolic cone analysis along the null-cone critical manifold $Z = \{x_0 = 0,\; Q(y) = 0\}$ that even continuous $1$D saddle families like $G_{10k}$ have Lebesgue-null stable basins!
 
 \begin{table}[t]
   \centering
@@ -118,44 +119,46 @@ The central surprise of the present work is that the \emph{static} barrier at $0
     2026 (Nov) & O'Keeffe~\cite{OKeeffe2026Upper} & $\le 0.7170$ & --- & Paper + exact certs \\
     2026 (Dec) & O'Keeffe~\cite{OKeeffe2026Global} & $\le 0.7170$ & $\le 0.7170$ & Paper + exact certs \\
     2026 (Dec) & Besevic~\cite{Besevic2026_0702} & $\le 0.7020$ & $\le 0.7020$ & Pure-kernel Lean 4.36.0 \\
-    \textbf{2026 (Dec)} & \textbf{This work} & $\mathbf{\le 0.6990}$ & $\le 0.7020$~\cite{Besevic2026_0702} & \textbf{Unconditional Lean 4.36.0} \\
+    \textbf{2026 (Dec)} & \textbf{This work} & $\mathbf{\le 0.6990}$ & $\mathbf{\le 0.6990}$ & \textbf{Pure-kernel Lean 4.36.0} \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-Table~\ref{tab:history} places this breakthrough in historical context. Relative to O'Keeffe's $S_7$ lower bound $\mu_0 = 0.6929077\ldots$, our bound $\muc \le 0.699$ narrows the static open window to $0.0060923$, achieving a $74.7\%$ gap reduction over O'Keeffe's $0.717$ bound ($0.02409$) and a $33.0\%$ gap reduction over our previous $0.702$ bound ($0.00909$).
+Table~\ref{tab:history} places this breakthrough in historical context. Relative to O'Keeffe's $S_7$ lower bound $\mu_0 = 0.6929077\ldots$, our bounds $\muc \le \mug \le 0.699$ narrow the open window for \emph{both} static and dynamical synchronization to $0.0060923$, achieving a $74.7\%$ gap reduction over O'Keeffe's $0.717$ bound ($0.02409$) and a $33.0\%$ gap reduction over our previous $0.702$ bound ($0.00909$).
 
 \section{Main Theorems}
 
-\begin{theorem}[Static Global Synchronization and Flat-Equilibrium Exclusion at $0.699$]\label{thm:main}
-Let $G = (V, E)$ be a finite simple graph on $n \ge 1$ vertices satisfying $\delta(G) \ge \frac{699}{1000}(n - 1)$ (more generally, $\deg_G(v) + 1 \ge \frac{699}{1000}\,n$ for every $v \in V$). Then:
+\begin{theorem}[Unconditional Static Global Synchronization and Flat-Equilibrium Exclusion at $0.699$]\label{thm:static}
+Let $G = (V, E)$ be a finite simple graph on $n \ge 1$ vertices satisfying $\delta(G) \ge \frac{699}{1000}(n - 1)$ (more generally, $\deg_G(v) + 1 \ge \frac{699}{1000}\,n$ for every $v \in V$). Then unconditionally:
 \begin{enumerate}
-  \item Every flat equilibrium $\theta \in \R^V$ ($\nabla E_G(\theta) = 0$ and $\nabla^2 E_G(\theta) \succeq 0$) is a square state ($D_4(\theta) = 0$). Equivalently, every equilibrium with $D_4(\theta) > 0$ is an ordinary strict saddle possessing a negative-curvature direction of $\nabla^2 E_G(\theta)$.
+  \item Every flat equilibrium $\theta \in \R^V$ ($\nabla E_G(\theta) = 0$ and $\nabla^2 E_G(\theta) \succeq 0$) is a square state ($D_4(\theta) = 0$). Equivalently, every equilibrium with $D_4(\theta) > 0$ is an ordinary strict saddle possessing a strict negative-curvature direction of $\nabla^2 E_G(\theta)$.
   \item Every local minimum $\theta \in \R^V$ of $E_G$ is fully synchronized: $\cos(\theta_u - \theta_v) = 1$ for all $u, v \in V$.
 \end{enumerate}
 In particular, $\muc \le \frac{699}{1000} = 0.699 < 0.700$.
 \end{theorem}
 
-\begin{remark}[Independence of Static Square-State Escape from the $7/10$ Spectral-Gap Wall]
-The static elimination of unsynchronized square states ($D_4 = 0$) in Theorem~\ref{thm:main}(2) requires \emph{only} $\mu > \frac{1}{2}$ (here $\frac{699}{1000} > \frac{1}{2}$), completely independent of the $\frac{7}{10}$ transverse spectral-gap wall. Specifically, if a local minimum $\theta$ satisfies $D_4(\theta) = 0$, every corner group $V_r$ ($r \in \Z/4\Z$) has zero opposite edges (else an individual vertex flip produces negative second variation) and equal adjacent edge counts $e(V_r, V_{r+1}) = m_{\mathrm{adj}}$ (by first-order torque balance). Applying the rigid corner rotation $\phi_r(t) = r\pi/2 - r t$ ($t \in (0, \pi)$) yields the exact energy variation
+\begin{theorem}[Dynamical Almost-Global Synchronization at $0.699$]\label{thm:dynamic}
+Let $G = (V, E)$ be a finite simple graph on $n \ge 1$ vertices satisfying $\delta(G) \ge \frac{699}{1000}(n - 1)$ (more generally, $\deg_G(v) + 1 \ge \frac{699}{1000}\,n$ for every $v \in V$). Assuming only the classical theorems of \L{}ojasiewicz~(1963)~\cite{Lojasiewicz1963} (real-analytic gradient trajectories converge to a single equilibrium) and Fenichel~(1971)~\cite{Fenichel1971} (existence of a local invariant center manifold and $C^1$ strong-stable fibration at any flat square equilibrium with the verified component-block kernel and transverse spectral gap $\lambda_\perp > 0$), the set of initial configurations $\theta_0 \in \R^V$ whose trajectory under the Kuramoto gradient flow $\dot\theta = -\nabla E_G(\theta)$ fails to converge to a globally synchronized equilibrium has Lebesgue measure zero. In particular,
 \[
-  E_G(\theta + \Delta\theta(t)) - E_G(\theta)
-  \;=\; -4\,m_{\mathrm{adj}} \sin^3 t \;<\; 0 \qquad \text{whenever } m_{\mathrm{adj}} > 0.
+  0.6929077\ldots \;\le\; \muc \;\le\; \mug \;\le\; \frac{699}{1000} \;=\; 0.699 \;<\; 0.700.
 \]
-Hence local minimality forces $m_{\mathrm{adj}} = 0$, which means every edge of $G$ joins vertices in the same corner group; since $\deg_G(v) + 1 > n/2$ implies diameter at most $2$, all vertices belong to a single corner group and $\theta$ is fully synchronized. This argument is formally proved once and for all in \code{SquareStates.square_states_sync} for every $\mu > \frac{1}{2}$.
+\end{theorem}
+
+\begin{remark}[Static Escape Requires Only $\mu > \frac{1}{2}$; Dynamical Escape Reaches $\mu > \frac{11}{16}$]
+In Theorem~\ref{thm:static}(2), static elimination of unsynchronized square states ($D_4 = 0$) requires \emph{only} $\mu > \frac{1}{2}$ via the exact rigid corner rotation $\phi_r(t) = r\pi/2 - r t$, giving $E_G(\theta + \Delta\theta(t)) - E_G(\theta) = -4 m_{\mathrm{adj}} \sin^3 t < 0$ whenever $m_{\mathrm{adj}} > 0$ (\code{SquareStates.square_states_sync}). In Theorem~\ref{thm:dynamic}, our generalized disconnected-corner dynamical transfer (\code{CenterShadowing699.kuramoto_almost_global_sync_of_flat_D4_zero_699}) applies to \emph{any} density $u > \frac{11}{16} = 0.6875$ at which flat equilibria are shown to satisfy $D_4 = 0$---so the dynamical engine is already proved well below O'Keeffe's $S_7$ lower bound $\mu_0 \approx 0.6929$.
 \end{remark}
 
-\section{Macrostate Formulation and Region Decomposition}
+\section{Macrostate Formulation and Far/Near Decomposition}
 
-Given any flat equilibrium (in particular, any local minimum) $\theta \in \R^V$ on a graph with $\deg_G(v) + 1 \ge \mu n$, we pass to the associated \emph{linearly stable macrostate} $T = (x, \theta, M)$ on $m = n$ atoms with uniform weights $x_a = 1/n$ and symmetric interaction matrix $M_{ab} = (A_{ab} + \delta_{ab})/n^2 \in [0, x_a x_b]$, satisfying:
+Given any flat equilibrium $\theta \in \R^V$ on a graph with $\deg_G(v) + 1 \ge \mu n$, we pass to the associated \emph{linearly stable macrostate} $T = (x, \theta, M)$ on $m = n$ atoms with uniform weights $x_a = 1/n$ and symmetric interaction matrix $M_{ab} = (A_{ab} + \delta_{ab})/n^2 \in [0, x_a x_b]$, satisfying:
 \begin{itemize}
   \item \emph{Degree lower bound:} $\sum_b M_{ab} \ge \mu x_a$ for every $a$;
   \item \emph{First-order equilibrium:} $\sum_b M_{ab} \sin(\theta_a - \theta_b) = 0$ for every $a$;
   \item \emph{Second-order stability:} $\frac{1}{2} \sum_{a,b} M_{ab} \cos(\theta_a - \theta_b) (v_a - v_b)^2 \ge 0$ for every $v : \{1, \dots, m\} \to \R$, and in particular $\sum_b M_{ab} \cos(\theta_a - \theta_b) \ge 0$ for every $a$.
 \end{itemize}
-Let $\rho_k = \sum_a x_a e^{i k \theta_a}$ be the $k$-th complex order parameter and $D_4(T) = 1 - |\rho_4|^2 \in [0, 1]$ the quartic dispersion. At the exact overlap cutoff $\Delta = \frac{1}{2500000} = 4 \times 10^{-7}$, every macrostate falls into one of three regimes:
+Let $\rho_k = \sum_a x_a e^{i k \theta_a}$ be the $k$-th complex order parameter and $D_4(T) = 1 - |\rho_4|^2 \in [0, 1]$ the quartic dispersion. At the exact overlap cutoff $\Delta = \frac{1}{2500000} = 4 \times 10^{-7}$, every linearly stable macrostate falls into one of three regimes:
 \begin{enumerate}
-  \item \emph{Square states ($D_4 = 0$):} ruled out as unsynchronized local minima by \code{SquareStates.square_states_sync} since $\frac{699}{1000} > \frac{1}{2}$.
+  \item \emph{Square states ($D_4 = 0$):} ruled out statically by \code{SquareStates.square_states_sync} ($\mu > \frac{1}{2}$) and dynamically by \code{SquareComponents} + \code{QuadricCubicSaddle} + \code{CenterShadowing699} ($\mu > \frac{11}{16}$).
   \item \emph{Far Region ($D_4 \in [\Delta, 1]$):} certified impossible by $141$ exact rational Farkas certificates across four harmonic tiers and $26$ atomic $D_4$-strips (Section~\ref{sec:far}).
   \item \emph{Near Region ($D_4 \in (0, \Delta]$):} certified impossible by a $6$-case Rational Pythagorean Rhombus proof strengthened with \code{E_4cut} across $407{,}947$ boxes (Section~\ref{sec:near}).
 \end{enumerate}
@@ -180,41 +183,29 @@ yielding $|\rho_2| \le h_{2,\mathrm{cap}} = \frac{7019}{10000} > \sqrt{B_0 / A_0
 
 Three Far-Region breakthroughs overcome the obstructions that previously blocked $\mu \le 0.700$:
 \begin{enumerate}
-  \item \textbf{All-localizer coupling (\code{use_all_loc}) + fine $|\rho_1|$-band splitting:} Previously~\cite{Besevic2026_0702}, only $S_{d_{\mathrm{lo}}}$ was multiplied into the edge, complement, single-mode Hessian, degree, and diagonal blocks. Generalizing these five localized block families to \emph{every} active localizer $S_{\mathrm{loc}}$ (\code{locEdgeSym}, \code{locCompSym}, \code{locHess1}, \code{locDeg0}, \code{locDiag0} in \code{FarRelaxation.lean}) and subdividing the $|\rho_1|$ interval finely prevents the SDP relaxation from forming a spurious $2\times$ convex mixture between a low-$|\rho_1|$ near-square pseudomeasure and a high-$|\rho_1|$ off-square pseudomeasure.
-  \item \textbf{Sparse seventh-harmonic tier \code{sp7_H9_allloc}:} On the top-left corner $D_4 \in [\frac{9}{10}, 1]$, $|\rho_1| \in [0, \frac{1}{20}]$, the $S_7$-type $7$-gon chimera survives even \code{sp8_H9_allloc} because its primary harmonic resonance lives at order $7$ rather than order $8$. Replacing $\pm 8$ by $\pm 7$ in the multiplier set,
+  \item \textbf{All-localizer coupling (\code{use_all_loc}) + fine $|\rho_1|$-band splitting:} Generalizing the five localized block families (\code{locEdgeSym}, \code{locCompSym}, \code{locHess1}, \code{locDeg0}, \code{locDiag0} in \code{FarRelaxation.lean}) to accept \emph{every} active localizer $S_{\mathrm{loc}}$ and subdividing the $|\rho_1|$ interval finely eliminates the spurious $2\times$ convex mixture between low-$|\rho_1|$ near-square and high-$|\rho_1|$ off-square pseudomeasures.
+  \item \textbf{Sparse seventh-harmonic tier \code{sp7_H9_allloc}:} On the top-left corner $D_4 \in [\frac{9}{10}, 1]$, $|\rho_1| \in [0, \frac{1}{20}]$, the $S_7$-type $7$-gon chimera survives \code{sp8_H9_allloc} because its primary harmonic resonance lives at order $7$. Replacing $\pm 8$ by $\pm 7$,
   \[
     \mathcal{S}_m = \{-7, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 7\}, \qquad H = 9,
   \]
   eliminates this $7$-gon chimera in a single leaf (Leaf~138) while keeping every Fourier index strictly inside the $[-12, 12]$ kernel envelope of \code{FarRelaxation.lean}.
-  \item \textbf{Shared-dyadic $2^{-52}$ certificate rounding:} Rationalizing all Cholesky factors and scalar multipliers onto a common power-of-two grid ($2^{-36}$ for easy leaves, $2^{-52}$ for deep leaves) eliminates denominator explosion while preserving exact integer Farkas negativity inside 64-bit bit-packed GMP streams (\code{decodeFarBlocks64}) in the Lean~4 kernel.
+  \item \textbf{Shared-dyadic $2^{-52}$ certificate rounding:} Rationalizing all Cholesky factors and scalar multipliers onto a common power-of-two grid ($2^{-36}$ for easy leaves, $2^{-52}$ for deep leaves) prevents denominator blow-up while preserving exact integer Farkas negativity inside 64-bit bit-packed GMP streams (\code{decodeFarBlocks64}) in the Lean~4 kernel.
 \end{enumerate}
 
 \begin{proposition}[Far-Region Certificate at $0.699$]\label{prop:far}
-For $\mu = \frac{699}{1000}$ and $\Delta = \frac{1}{2500000}$, the rectangle $[\Delta, 1] \times [0, \frac{301}{1000}]$ is covered without gaps by $26$ atomic $D_4$-strips partitioned into $141$ exact rational Farkas leaves across four tiers:
-\begin{itemize}
-  \item $26$ leaves at tier \code{45478} ($\mathcal{S}_m = \{-4, \dots, 4\}$, $H = 5$),
-  \item $23$ leaves at tier \code{57588_allloc} ($\mathcal{S}_m = \{-5, \dots, 5\}$, $H = 7$, full \code{use_all_loc}),
-  \item $91$ leaves at tier \code{sp8_H9_allloc} ($\mathcal{S}_m = \{-8, -5, \dots, 5, 8\}$, $H = 9$, full \code{use_all_loc}),
-  \item $1$ leaf (Leaf~138 on $D_4 \in [\frac{9}{10}, 1]$, $|\rho_1| \in [0, \frac{1}{20}]$) at tier \code{sp7_H9_allloc} ($\mathcal{S}_m = \{-7, -5, \dots, 5, 7\}$, $H = 9$, full \code{use_all_loc}).
-\end{itemize}
-Every leaf satisfies $b_0 + \sum_{k \neq 0} |r_k| < 0$ in exact rational and integer arithmetic, with worst normalized margin $-8.3226 \times 10^{-15} < 0$ (Leaf~7 on $D_4 \in [\frac{3}{5000000}, \frac{1}{1000000}]$, $|\rho_1| \in [\frac{1}{40}, \frac{7}{200}]$). Hence no linearly stable macrostate at $\mu = 0.699$ can have $D_4 \in [\Delta, 1]$.
+For $\mu = \frac{699}{1000}$ and $\Delta = \frac{1}{2500000}$, the rectangle $[\Delta, 1] \times [0, \frac{301}{1000}]$ is covered without gaps by $26$ atomic $D_4$-strips partitioned into $141$ exact rational Farkas leaves across four tiers: $26$ at \code{45478}, $23$ at \code{57588_allloc}, $91$ at \code{sp8_H9_allloc}, and $1$ (Leaf~138) at \code{sp7_H9_allloc}. Every leaf satisfies $b_0 + \sum_{k \neq 0} |r_k| < 0$ in exact rational and integer arithmetic, with worst normalized margin $-8.3226 \times 10^{-15} < 0$ (Leaf~7 on $D_4 \in [\frac{3}{5000000}, \frac{1}{1000000}]$, $|\rho_1| \in [\frac{1}{40}, \frac{7}{200}]$). Hence no linearly stable macrostate at $\mu = 0.699$ has $D_4 \in [\Delta, 1]$.
 \end{proposition}
 
 \section{Near Region: 6-Case Rational Pythagorean Rhombus and \texttt{E\_4cut}}\label{sec:near}
 
-In the Near Region $0 < D_4 \le \Delta = \frac{1}{2500000} = 4 \times 10^{-7}$, rotating $\rho_4$ onto $\R_{> 0}$ partitions vertices into four core arcs around $\{0, \pi/2, \pi, 3\pi/2\}$ of tightened half-width $h = \frac{6}{125} = 0.048$ (cluster masses $X_0, X_1, X_2, X_3$) plus stray mass $\beta \le 1.0884 \times 10^{-5}$, second moment $\Phi \le 2.5077 \times 10^{-8}$, angular shift $\alpha \le 1.5836 \times 10^{-4}$, opposite-cluster interaction $O_{\mathrm{opp}} \le O^* = 6.0182 \times 10^{-6}$, and cluster bounds $m_3 \le X_r \le M$ with $m_3 \approx 0.19891$ and $M \approx 0.30103$ ($h_{2,\mathrm{cap}} = \frac{8773}{12500} = 0.70184$).
+In the Near Region $0 < D_4 \le \Delta = \frac{1}{2500000} = 4 \times 10^{-7}$, rotating $\rho_4$ onto $\R_{> 0}$ partitions vertices into four core arcs around $\{0, \pi/2, \pi, 3\pi/2\}$ of half-width $h = \frac{6}{125} = 0.048$ (cluster masses $X_0, X_1, X_2, X_3$) plus stray mass $\beta \le 1.0884 \times 10^{-5}$, second moment $\Phi \le 2.5077 \times 10^{-8}$, angular shift $\alpha \le 1.5836 \times 10^{-4}$, opposite-cluster interaction $O_{\mathrm{opp}} \le O^* = 6.0182 \times 10^{-6}$, and cluster bounds $m_3 \le X_r \le M$ with $m_3 \approx 0.19891$ and $M \approx 0.30103$ ($h_{2,\mathrm{cap}} = \frac{8773}{12500} = 0.70184$).
 
-We retain the cubic virial parameter $k = \frac{7}{5} = 1.4$ and the exact four-line $4$-cut torque-degree inequality \code{E_4cut} from~\cite{Besevic2026_0702}:
-\[
-  X_r(\mu - X_r) \;\le\; 2 X_s X_{s+1} + \varepsilon_{r,s}
-  \qquad \bigl(r, s \in \Z/4\Z\bigr),
-\]
-where $\varepsilon_{r,s} = \varepsilon_{\mathrm{opp}}$ for $s \in \{r, r - 1\}$ and $\varepsilon_{r,s} = \varepsilon_{\mathrm{4cut}} = 3\,\mathrm{d}K + O^* + M\beta$ otherwise. Note that $m_3 < 0.20$ and $M > 0.30$ at $\mu = 0.699$, so the feasible cluster-mass simplex is slightly wider than at $0.702$. Splitting the even-odd imbalance $\mathrm{diff} = (X_0 + X_2) - (X_1 + X_3) \ge 0$ into six intervals and tuning six exact \emph{Rational Pythagorean Rhombus} parameters
+Retaining the cubic virial parameter $k = \frac{7}{5}$ and the exact $4$-cut torque-degree inequality \code{E_4cut} ($X_r(\mu - X_r) \le 2 X_s X_{s+1} + \varepsilon_{r,s}$), we split the even-odd imbalance $\mathrm{diff} = (X_0 + X_2) - (X_1 + X_3) \ge 0$ into six intervals and tune six exact \emph{Rational Pythagorean Rhombus} pairs
 \[
   \bigl(a(t),\, b(t)\bigr) \;=\; \Bigl(\frac{1 - 2t - t^2}{1 + t^2},\; \frac{1 + 2t - t^2}{1 + t^2}\Bigr),
   \qquad a(t)^2 + b(t)^2 = 2 \ \text{exactly in }\Q,
 \]
-recovers strictly positive coercivity and AM--GM absorption $4 B' E' / S^* \ge 1.136\times > 1$ across the entire Near Region with zero changes to the audited Near-Region Lean theory (\code{NearBase.lean}, \code{NearMain.lean}, \code{NearStray.lean}, and \code{NearChecker.lean} are reused bit-for-bit identically from~\cite{Besevic2026_0702}!). Table~\ref{tab:near} reports the exact parameters and box counts across all six cases.
+recovering strictly positive coercivity and AM--GM absorption $4 B' E' / S^* \ge 1.136\times > 1$ across the entire Near Region while reusing \code{NearBase.lean}, \code{NearMain.lean}, \code{NearStray.lean}, and \code{NearChecker.lean} \emph{bit-for-bit identically} from~\cite{Besevic2026_0702} (Table~\ref{tab:near}).
 
 \begin{table}[t]
   \centering
@@ -239,37 +230,87 @@ recovers strictly positive coercivity and AM--GM absorption $4 B' E' / S^* \ge 1
   \end{tabular}
 \end{table}
 
-\section{Relation to Dynamical Almost-Global Synchronization ($\mug \le 0.702$)}\label{sec:dynamics}
+\section{Breaking the $7/10$ Dynamical Wall: Disconnected-Corner Center Manifolds in Dimension $d \in \{3, 4, 5\}$}\label{sec:dynamics}
 
-It is essential to distinguish carefully between the two thresholds $\muc$ and $\mug$ below $0.700$:
-\begin{itemize}
-  \item \textbf{Static threshold ($\muc \le 0.699$, this paper):} Theorem~\ref{thm:main} proves \emph{unconditionally} that every equilibrium with $D_4 > 0$ is a strict saddle, every flat equilibrium is a square state ($D_4 = 0$), and no unsynchronized square state is a local minimum (via the cubic rigid-rotation escape valid for all $\mu > \frac{1}{2}$).
-  \item \textbf{Dynamical threshold ($\mug \le 0.702$, companion work~\cite{Besevic2026_0702}):} Below $\mu = \frac{7}{10}$, the $3$-dimensional center-manifold reduction with a $4$-dimensional Hessian kernel and uniform transverse spectral gap $\lambda_\perp \ge 5 n (\mu - \frac{7}{10})$ fails sharply. Specifically, for every $k \ge 1$, the $(7k - 1)$-regular disconnected-corner blow-up graph $G_{10k}$ on $n = 10k$ vertices with corners $V_0 = V_{0a} \sqcup V_{0b}$ ($|V_{0a}| = |V_{0b}| = k$), $V_1$ ($|V_1| = 3k$), $V_2 = V_{2a} \sqcup V_{2b}$ ($|V_{2a}| = |V_{2b}| = k$), $V_3$ ($|V_3| = 3k$)---containing all adjacent-corner edges, zero opposite-corner edges, and no edges between $V_{0a}$ and $V_{0b}$ (nor between $V_{2a}$ and $V_{2b}$)---attains exact density $(\deg(v) + 1)/n = \frac{7}{10}$ (and deleting edges yields examples at $\mu = 0.699$) while admitting an exact $1$-dimensional family of flat square equilibria with $\lambda_\perp = 0$ and kernel dimension $\ge 5$ (up to $6$).
-\end{itemize}
-Consequently, while Theorem~\ref{thm:main} certifies $\muc \le 0.699 < 0.700$ unconditionally and rules out every non-square flat equilibrium down to $0.699$, extending the dynamical almost-global synchronization bound $\mug$ below $0.700$ requires analyzing higher-dimensional ($\ge 4$D modulo global rotation) degenerate center manifolds at disconnected-corner square states. Thus the current best certified thresholds stand at
+At $\mu \le \frac{7}{10}$, the $4$-dimensional rigid-corner analysis of~\cite{OKeeffe2026Global, Besevic2026_0702} fails because individual corner clusters $V_r$ can become disconnected in the induced subgraph $G[V_r]$. For instance, the $(7k - 1)$-regular blow-up $G_{10k}$ on $n = 10k$ vertices splits both $V_0 = V_{0a} \sqcup V_{0b}$ and $V_2 = V_{2a} \sqcup V_{2b}$ into two cliques of size $k$ while keeping $|V_1| = |V_3| = 3k$, generating a $6$-dimensional Hessian kernel and a $1$-dimensional continuous family of flat square equilibria. To prove $\mug \le 0.699 < 0.700$ (Theorem~\ref{thm:dynamic}), we resolve this degeneracy completely in Lean~4.36.0 for \emph{every} density $u > \frac{11}{16} = 0.6875$:
+
+\subsection{Component-Block Structure and Spectral Gap (\texttt{SquareComponents.lean})}
+
+Let $\theta^*$ be an unsynchronized flat square equilibrium ($D_4(\theta^*) = 0$) on a graph $G$ with $\deg_G(v) + 1 \ge u n$ ($u > \frac{11}{16}$). Since opposite corners have zero edges between them ($e(V_0, V_2) = e(V_1, V_3) = 0$) and every vertex in $V_r$ sees only $V_r \cup V_{r-1} \cup V_{r+1}$, counting degrees inside $G[V_r]$ establishes:
+\begin{enumerate}
+  \item Every corner $V_r$ has at most $2$ connected components in $G[V_r]$, and \emph{adjacent} corners cannot both be disconnected (if both $V_0$ and $V_1$ were disconnected, summing the four minimum internal degrees yields $4 u n \le \frac{11}{4} n$, contradicting $u > \frac{11}{16}$).
+  \item Up to cyclic relabeling, $V_1$ and $V_3$ are connected in $G[V_1]$ and $G[V_3]$, while $V_0$ and $V_2$ decompose into $k_0, k_2 \in \{1, 2\}$ connected components, partitioning $V$ into $2 + k_0 + k_2 \in \{4, 5, 6\}$ nonempty blocks $C_c$ (\code{compOf : Fin n -> Fin (2 + k_0 + k_2)}).
+  \item The Kuramoto Hessian $\nabla^2 E_G(\theta^*)$ is block-diagonal across $C_c$ with exact kernel equal to the $(2 + k_0 + k_2)$-dimensional space of block-constant vectors, and enjoys a strictly positive transverse spectral gap $\lambda_\perp > 0$ on the orthogonal complement $W^\perp = \{v : \sum_{a \in C_c} v_a = 0 \;\forall c\}$ (via Cheeger/connectivity coercivity on every connected component $G[C_c]$).
+  \item Quotienting out global phase translation $\mathbf{1}$, the $d$-dimensional ($d = 1 + k_0 + k_2 \in \{3, 4, 5\}$) centered rigid-motion subspace $J x = \mathrm{compRigidCentered}(x)$ carries positive-definite mass matrix $M = J^\top J \succ 0$ and exact rigid energy normal form
+  \[
+    E_G(\theta^* + J x) - E_G(\theta^*)
+    \;=\; 2 \sin(x_0) \left(
+      \sum_{\alpha = 1}^{k_0} m_{0,\alpha} \cos(u_\alpha)
+      - \sum_{\beta = 1}^{k_2} m_{2,\beta} \cos(v_\beta)
+    \right),
+  \]
+  where $m_{0,\alpha} = e(C_{0,\alpha}, V_1) = e(C_{0,\alpha}, V_3) > 0$, $m_{2,\beta} = e(C_{2,\beta}, V_1) = e(C_{2,\beta}, V_3) > 0$, and global torque balance gives $\sum_\alpha m_{0,\alpha} = \sum_\beta m_{2,\beta}$.
+\end{enumerate}
+
+\subsection{Quadric-Cubic Blow-Up and Null-Cone Saddle Nullity}
+
+Expanding the exact rigid energy to cubic order around $x = 0$ yields the homogeneous cubic potential
 \[
-  0.6929077\ldots \;\le\; \muc \;\le\; 0.699, \qquad
-  0.6929077\ldots \;\le\; \mug \;\le\; 0.702.
+  P(x_0, y) \;=\; x_0\, Q(y), \qquad
+  Q(y) \;=\; -\sum_{\alpha = 1}^{k_0} m_{0,\alpha} u_\alpha^2 + \sum_{\beta = 1}^{k_2} m_{2,\beta} v_\beta^2,
 \]
+where $y = (u_1, \dots, u_{k_0}, v_1, \dots, v_{k_2}) \in \R^{k_0 + k_2}$ and $Q$ is a nondegenerate diagonal quadratic form of indefinite signature $(k_2, k_0)$ ($k_0, k_2 \in \{1, 2\}$). Passing to ellipsoidal polar coordinates $x = r \omega$ ($\omega^\top M \omega = 1$, $r > 0$), the reduced center-manifold vector field takes the exact blow-up form (\code{reduced_center_field_blowUp_gen})
+\[
+  F_{\mathrm{red}}(r \omega) \;=\; r^2 \bigl(-M^{-1} \nabla P(\omega) + r\,\mathrm{rem}(r, \omega)\bigr),
+\]
+with uniformly bounded Lipschitz remainder $\mathrm{rem}(r, \omega)$.
 
-\section{Unconditional Pure-Kernel Lean~4.36.0 Formalization and Independent Audit}\label{sec:lean}
-
-The entire proof of Theorem~\ref{thm:main} is formally verified \emph{unconditionally} inside the pure kernel of Lean~4.36.0 with Mathlib in \code{lean/KuramotoSync/}. To minimize auditor burden, nine core modules (\code{TrigBounds.lean}, \code{Macrostate.lean}, \code{OrderBounds.lean}, \code{LowerBound.lean}, \code{SquareStates.lean}, \code{NearBase.lean}, \code{NearMain.lean}, \code{NearStray.lean}, and \code{NearChecker.lean}) are kept \textbf{bit-for-bit identical} to our previously audited $0.702$ repository~\cite{Besevic2026_0702}, with only the minimal, sound extension of the five localized block constructors in \code{FarRelaxation.lean} to accept any \code{LocKind}.
-
-All certificate checks execute inside the pure Lean kernel via \code{decide +kernel} on bit-packed GMP \code{Nat}/\code{Int} streams:
+On the compact ellipsoid $\Sigma_M = \{\omega : \omega^\top M \omega = 1\}$, the projected gradient flow $\omega' = -M^{-1} \nabla P(\omega) + 3 P(\omega)\,\omega$ has a complete classification of critical points (\code{QuadricCubicSpec.lean}):
 \begin{itemize}
-  \item \textbf{Far Region (\code{FarCover.far_region_impossible_699}):} $141$ Farkas leaves sliced into $512$ balanced integer-checked parts sharded across \code{CertFar/Far01.lean}..\code{Far36.lean}.
-  \item \textbf{Near Region (\code{NearCover.near_region_impossible_699}):} $6$ Pythagorean Rhombus cases comprising $315$ bit-packed binary subtrees ($407{,}947$ boxes total, zero fixed-point refinements needed at scale $10^{12}$) sharded across \code{CertNear/Shard01.lean}..\code{Shard36.lean}.
-  \item \textbf{Strict Kernel \& Axiom Audit (\code{CheckAxioms.lean}):} Continuous integration enforces zero occurrences of \code{sorry}, \code{admit}, \code{native_decide}, \code{axiom}, \code{unsafe}, \code{partial}, \code{implemented_by}, or \code{extern}, and verifies via \texttt{\#print axioms} that all $10$ exported theorems (\code{kuramoto_global_sync_699}, \code{kuramoto_global_sync_699_plus_one}, \code{macrostate_sync_699}, \code{far_region_impossible_699}, \code{near_region_impossible_699}, \code{square_states_sync}, \code{flat_eq_D4_zero_699}, \code{flat_eq_D4_zero_699_plus_one}, \code{equilibrium_D4_pos_is_strict_saddle_699}, and \code{s7_threshold_enclosure_699}) depend strictly on the three standard Lean axioms \code{propext}, \code{Classical.choice}, and \code{Quot.sound}.
-  \item \textbf{Independent Stdlib-Only Rational Verifier:} \code{verifier/verify_699.py} uses strictly Python~3.12 standard-library \code{fractions.Fraction} (zero floating-point arithmetic in any mathematical check, zero external packages, SHA-256 verified against \code{verifier/SHA256SUMS}) to independently re-verify all $141$ Far Farkas leaves and all $407{,}947$ Near boxes directly from the compressed exact JSON certificates.
+  \item \emph{Non-zero-level equilibria ($P(\omega) \neq 0$):} finitely many isolated equilibria, every one of which is either radially repelling ($P(\omega) < 0$, so $\dot r / r^2 = -3 P(\omega) > 0$) or has a strict unstable tangential eigenvalue in $\Sigma_M$ ($P(\omega) > 0$, ruled out by stable-manifold nullity in \code{QuadricCubicFlow.lean}).
+  \item \emph{Coordinate-axis equilibria ($x_0 = \pm 1/\sqrt{M_{00}}, y = 0$ and single-axis rays):} isolated strict saddles with an explicit negative tangential eigenvalue, each having a Lebesgue-null trapped set (\code{QuadricCubicFlow.lean}).
+  \item \emph{The continuous null-cone critical submanifold $Z = \{\omega \in \Sigma_M : x_0 = 0,\; Q(y) = 0\}$:} empty when $k_0 = k_2 = 1$ only up to isolated rays, and a positive-dimensional smooth submanifold whenever $k_0 = 2$ or $k_2 = 2$ (capturing precisely the $1$D saddle family on $G_{10k}$!).
+\end{itemize}
+
+To eliminate the entire basin converging to $Z$, \code{QuadricCubicSaddle.lean} establishes a normal-hyperbolic cone-expansion theorem along $Z$: for every $\omega_* \in Z$, the $2$-plane spanned by $(x_0, Q(y))$ is strictly hyperbolic for the slow-clock angular flow ($\dot x_0 \approx -a_0 Q(y)$, $\dot Q \approx -b_0 x_0$ with product $c(\omega_*) = 2 \nabla Q(y_*)^\top M^{-1} \nabla Q(y_*) > 0$). Introducing the diagonalized normal coordinates $\eta_\pm = x_0 \pm \gamma(\omega_*) Q(y)$ yields:
+\begin{enumerate}
+  \item a monotone Lyapunov cone invariant $\eta_+^2 \ge \eta_-^2 + \kappa r^2$ along every trajectory trapped near $\omega_*$ (\code{ZSet_trapped_cone_ineq});
+  \item a locally expansive projection onto the $(d - 1)$-dimensional hyperplane $\{\eta_+ = 0\}$ with strict contraction factor along $\eta_+$ (\code{ZSet_local_eta_expansive}), proving that every small ball around $\omega_*$ has Lebesgue-null trapped set (\code{ZSet_local_ball_null});
+  \item by compactness of $Z \subseteq \Sigma_M$, the entire neighborhood of $Z$---and hence the entire trapped stable basin of $F_{\mathrm{red}}$ in $\R^d$---has Lebesgue measure zero (\code{quadric_cubic_saddle_null_basin}).
+\end{enumerate}
+
+\subsection{Fenichel Shadowing Pullback and Global Assembly}
+
+Pulling back the null $d$-dimensional center basin through the locally bi-Lipschitz Fenichel fibration $\Psi$ yields a Lebesgue-null local basin around each flat square equilibrium $\theta^*$ (\code{flat_square_class_basin_null_gen}). Globalizing over countable rational phase shifts, integer $2\pi$-windings, and integer time steps, taking the finite union over all $\le 4^{n-1}$ square-state phase signatures (\code{GlobalDynamics.square_state_signatures_finite}), and combining with our unconditionally Lean-verified strict-saddle measure-zero theorem (\code{StrictSaddleNull.strict_saddle_basin_measure_zero}) completes the formal proof of Theorem~\ref{thm:dynamic} (\code{kuramoto_almost_global_sync_699} and \code{kuramoto_almost_global_sync_699_plus_one}).
+
+\section{Pure-Kernel Lean~4.36.0 Formalization and Independent Audit}\label{sec:lean}
+
+Both Theorem~\ref{thm:static} (100\% unconditional) and Theorem~\ref{thm:dynamic} (modulo only classical \L{}ojasiewicz 1963 and Fenichel 1971) are formally verified inside the pure kernel of Lean~4.36.0 with Mathlib in \code{lean/KuramotoSync/}. Twelve core modules (\code{TrigBounds}, \code{Macrostate}, \code{OrderBounds}, \code{LowerBound}, \code{SquareStates}, \code{NearBase}, \code{NearMain}, \code{NearStray}, \code{NearChecker}, \code{GlobalDynamics}, \code{KuramotoODE}, and \code{StrictSaddleNull}) are reused \textbf{bit-for-bit identically} from our audited $0.702$ repository~\cite{Besevic2026_0702}, supplemented by:
+\begin{itemize}
+  \item \code{FarRelaxation.lean}: minimal sound extension of the five localized block constructors to accept any \code{LocKind};
+  \item \code{CertFar/Far01.lean}..\code{Far36.lean} + \code{FarCover.lean}: $141$ Farkas leaves sliced into $512$ balanced integer-checked parts verified via \code{decide +kernel};
+  \item \code{CertNear/Params.lean}, \code{CertNear/Shard01.lean}..\code{Shard36.lean}, \code{CertNear/Cases.lean} + \code{NearCover.lean}: $6$ Pythagorean Rhombus cases comprising $315$ bit-packed binary subtrees ($407{,}947$ boxes total) verified via \code{decide +kernel};
+  \item \code{SquareComponents.lean} ($2{,}012$ lines), \code{QuadricCubicSpec.lean} ($1{,}604$ lines), \code{QuadricCubicFlow.lean} ($2{,}870$ lines), \code{QuadricCubicSaddle.lean} ($3{,}372$ lines), and \code{CenterShadowing699.lean} ($2{,}059$ lines): complete formalization of the generalized $d \in \{3, 4, 5\}$ disconnected-corner dynamical transfer for all $u > \frac{11}{16}$;
+  \item \textbf{Strict Kernel \& Axiom Audit (\code{CheckAxioms.lean}):} Continuous integration enforces zero occurrences of \code{sorry}, \code{admit}, \code{native_decide}, \code{axiom}, \code{unsafe}, \code{partial}, \code{implemented_by}, or \code{extern}, and verifies via \texttt{\#print axioms} that all $18$ audited theorems depend strictly on the three standard Lean axioms \code{propext}, \code{Classical.choice}, and \code{Quot.sound}.
+  \item \textbf{Independent Stdlib-Only Rational Verifier:} \code{verifier/verify_699.py} uses strictly Python~3.12 standard-library \code{fractions.Fraction} (zero floating-point arithmetic, zero external packages, SHA-256 verified against \code{verifier/SHA256SUMS}) to independently re-verify all $141$ Far Farkas leaves and all $407{,}947$ Near boxes directly from the compressed exact JSON certificates.
 \end{itemize}
 
 \section*{Acknowledgments}
 
-The author thanks Google Gemini Neon for computational and formalization assistance in developing the all-localizer Far relaxation, the \code{sp7_H9_allloc} tier, the $6$-case Pythagorean Rhombus certificate, and the sharded Lean~4.36.0 formalization.
+The author thanks Google Gemini Neon for computational and formalization assistance in developing the all-localizer Far relaxation, the \code{sp7_H9_allloc} tier, the $6$-case Pythagorean Rhombus certificate, the generalized disconnected-corner quadric-cubic dynamical proof, and the sharded Lean~4.36.0 formalization.
 
-\begin{thebibliography}{15}
+\begin{thebibliography}{17}
 \raggedright
+
+\bibitem{Lojasiewicz1963}
+S.~\L{}ojasiewicz,
+\emph{Une propri\'et\'e topologique des sous-ensembles analytiques r\'eels},
+Les \'Equations aux D\'eriv\'ees Partielles, \'Editions du CNRS, Paris (1963), 87--89.
+
+\bibitem{Fenichel1971}
+N.~Fenichel,
+\emph{Persistence and smoothness of invariant manifolds for flows},
+Indiana Univ.~Math.~J.~\textbf{21} (1971), 193--226.
 
 \bibitem{Taylor2012}
 R.~Taylor,

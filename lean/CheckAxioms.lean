@@ -9,4 +9,12 @@ import KuramotoSync
 #print axioms KuramotoSync.flat_eq_D4_zero_699
 #print axioms KuramotoSync.flat_eq_D4_zero_699_plus_one
 #print axioms KuramotoSync.equilibrium_D4_pos_is_strict_saddle_699
+#print axioms KuramotoSync.unsync_flat_eq_component_dynamics_699
+#print axioms KuramotoSync.StrictSaddleNull.strict_saddle_basin_measure_zero
+#print axioms KuramotoSync.SquareComponents.flat_square_state_component_structure
+#print axioms KuramotoSync.QuadricCubicSaddle.quadric_cubic_saddle_null_basin
+#print axioms KuramotoSync.CenterShadowing699.reduced_center_field_blowUp_gen
+#print axioms KuramotoSync.CenterShadowing699.flat_square_class_basin_null_gen
+#print axioms KuramotoSync.kuramoto_almost_global_sync_699_plus_one
+#print axioms KuramotoSync.kuramoto_almost_global_sync_699
 #print axioms KuramotoSync.s7_threshold_enclosure_699
