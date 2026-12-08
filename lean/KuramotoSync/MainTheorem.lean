@@ -140,7 +140,7 @@ theorem unsync_flat_eq_component_dynamics_699 {n : ℕ} (hn : 1 ≤ n)
         2 * Real.sin (x ⟨0, by omega⟩) *
           ((∑ α : Fin k₀, (m0 α : ℝ) * Real.cos (x ⟨1 + α.1, by omega⟩)) -
            (∑ β : Fin k₂, (m2 β : ℝ) * Real.cos (x ⟨1 + k₀ + β.1, by omega⟩)))) ∧
-      QuadricCubicSpec.IsSymmPosDef (SquareComponents.compMassMat k₀ k₂ compOf) := by
+      SquareComponents.IsSymmPosDef (SquareComponents.compMassMat k₀ k₂ compOf) := by
   have hdeg' : ∀ v : Fin n, ((699 : ℝ) / 1000) * (n : ℝ) ≤ (G.degree v : ℝ) + 1 := fun v => by
     have hv := hdeg v; linarith
   have hD4 : (graphMacrostate hn G θ).D4 = 0 := flat_eq_D4_zero_699_plus_one hn G hdeg' hflat
@@ -166,7 +166,7 @@ theorem kuramoto_almost_global_sync_699_plus_one {n : ℕ} (hn : 1 ≤ n)
       GlobalDynamics.IsFlatEquilibrium G θ_star →
       ¬GlobalDynamics.IsSynchronized θ_star →
       ∀ (k₀ k₂ : ℕ) (compOf : Fin n → Fin (2 + k₀ + k₂)) (lam_perp : ℝ)
-        (hM : QuadricCubicSpec.IsSymmPosDef (SquareComponents.compMassMat k₀ k₂ compOf)),
+        (hM : SquareComponents.IsSymmPosDef (SquareComponents.compMassMat k₀ k₂ compOf)),
         (1 ≤ k₀ ∧ k₀ ≤ 2) → (1 ≤ k₂ ∧ k₂ ≤ 2) → 0 < lam_perp →
         (∀ v : Fin n → ℝ, (∀ a b : Fin n, compOf a = compOf b → v a = v b) →
           GlobalDynamics.kuramotoHessianQuad G θ_star v = 0) →
@@ -196,7 +196,7 @@ theorem kuramoto_almost_global_sync_699 {n : ℕ} (hn : 1 ≤ n)
       GlobalDynamics.IsFlatEquilibrium G θ_star →
       ¬GlobalDynamics.IsSynchronized θ_star →
       ∀ (k₀ k₂ : ℕ) (compOf : Fin n → Fin (2 + k₀ + k₂)) (lam_perp : ℝ)
-        (hM : QuadricCubicSpec.IsSymmPosDef (SquareComponents.compMassMat k₀ k₂ compOf)),
+        (hM : SquareComponents.IsSymmPosDef (SquareComponents.compMassMat k₀ k₂ compOf)),
         (1 ≤ k₀ ∧ k₀ ≤ 2) → (1 ≤ k₂ ∧ k₂ ≤ 2) → 0 < lam_perp →
         (∀ v : Fin n → ℝ, (∀ a b : Fin n, compOf a = compOf b → v a = v b) →
           GlobalDynamics.kuramotoHessianQuad G θ_star v = 0) →
